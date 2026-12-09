@@ -93,7 +93,7 @@ class BundleApprovalService
             $bundle->save();
 
             if ($bundle->user?->email) {
-                Mail::to($bundle->user->email)->queue(new BundleApprovedMail($bundle));
+                Mail::to($bundle->user->email)->locale(app()->getLocale())->queue(new BundleApprovedMail($bundle));
             }
 
             Audit::log(AuditEvent::BundleApproved, [
@@ -140,7 +140,7 @@ class BundleApprovalService
             Storage::disk('uploads')->delete($bundle->slug.'/bundle.zip');
 
             if ($bundle->user?->email) {
-                Mail::to($bundle->user->email)->queue(new BundleDeniedMail($bundle, $reason));
+                Mail::to($bundle->user->email)->locale(app()->getLocale())->queue(new BundleDeniedMail($bundle, $reason));
             }
 
             Audit::log(AuditEvent::BundleDenied, [
@@ -248,7 +248,7 @@ class BundleApprovalService
         ReviewerPool::all()
             ->filter(fn (User $reviewer) => filled($reviewer->email))
             ->reject(fn (User $reviewer) => $this->isOwnRequest($request, $reviewer))
-            ->each(fn (User $reviewer) => Mail::to($reviewer->email)->queue(
+            ->each(fn (User $reviewer) => Mail::to($reviewer->email)->locale(app()->getLocale())->queue(
                 new ApprovalRequestSubmittedMail($request)
             ));
     }

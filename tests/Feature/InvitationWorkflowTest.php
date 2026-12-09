@@ -53,6 +53,24 @@ class InvitationWorkflowTest extends TestCase
         ]);
     }
 
+    public function test_invitation_email_is_queued_in_the_senders_language(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create(['requires_approval' => false]);
+        $bundle = $this->createBundle($user);
+        $this->addRecipient($bundle, 'external@example.com');
+
+        $this->actingAsUser($user)
+            ->withHeader('Accept-Language', 'fr')
+            ->postJson("/upload/{$bundle->slug}/complete", [
+                'auth' => $bundle->owner_token,
+            ], $this->uploadHeaders($bundle))
+            ->assertOk();
+
+        Mail::assertQueued(BundleInvitationMail::class, fn ($mail) => $mail->locale === 'fr');
+    }
+
     public function test_invitation_email_uses_signed_url_not_preview_token(): void
     {
         Mail::fake();
