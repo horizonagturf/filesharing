@@ -341,41 +341,46 @@ For production organizational deployment, follow [Enterprise deployment](#enterp
 
 ### Docker
 
-You may install FileSharing via Docker.
-See [https://hub.docker.com/r/axeloz/filesharing](https://hub.docker.com/r/axeloz/filesharing)
+The repository includes a `Dockerfile` that builds a self-contained image (Apache + PHP 8.3, with production Composer dependencies and compiled frontend assets). No image is published to a registry, so build it from a checkout of this repository:
 
+```bash
+docker build -t filesharing:latest .
 ```
+
+Then run it:
+
+```bash
 docker run -d \
--p 8080:80 \
--v <local_path>:/app/storage/content \
---name filesharing \
--e APP_NAME="FileSharing" \
--e APP_URL="<your_url>" \
--e APP_KEY="<your_generated_key>" \
--e ASSET_URL="<your_asset_url>" \
--e UPLOAD_MAX_FILESIZE="1G" \
--e APP_TIMEZONE="Europe/Paris" \
--e UPLOAD_PREVENT_DUPLICATES=true \
--e HASH_MAX_FILESIZE="1G" \
--e UPLOAD_MAX_FILES=100 \
--e LIMIT_DOWNLOAD_RATE="100K" \
-axeloz/filesharing:latest
+  -p 8080:80 \
+  -v <local_path>:/app/storage/content \
+  --name filesharing \
+  -e APP_NAME="FileSharing" \
+  -e APP_URL="<your_url>" \
+  -e APP_KEY="<your_generated_key>" \
+  -e APP_TIMEZONE="<your_timezone>" \
+  -e UPLOAD_MAX_FILESIZE="1G" \
+  -e UPLOAD_PREVENT_DUPLICATES=true \
+  -e HASH_MAX_FILESIZE="1G" \
+  -e UPLOAD_MAX_FILES=100 \
+  -e LIMIT_DOWNLOAD_RATE="100K" \
+  filesharing:latest
 ```
 
-- use the `-v` option to bind your local storage to the docker instance (persisting data)
-- adapt the `-p` option to listen to the port you need
-- you may pass env variables with the `-e` option
+- use the `-v` option to bind your local storage to the container (persisting uploaded files)
+- adapt the `-p` option to listen on the port you need
+- pass environment variables with the `-e` option (or `--env-file`)
 - `APP_KEY` is required at container startup (generate with `php artisan key:generate --show`)
-- the Docker image runs the Laravel scheduler internally via cron
-- you can use a reverse proxy for SSL termination (example: nginx)
+- the image runs the Laravel scheduler and a queue worker internally via cron
+- use a reverse proxy for TLS termination (example: nginx, below)
+- to upgrade, pull the latest code, rebuild the image, and recreate the container
 
-For enterprise features (SSO, MySQL, mail, queue), also pass `DB_*`, `AZURE_*`, and `MAIL_*` variables and run migrations inside the container. See [Enterprise deployment](#enterprise-deployment).
+For enterprise features (SSO, MySQL, mail, queue), also pass `DB_*`, `AZURE_*`, and `MAIL_*` variables and run migrations inside the container (`docker exec filesharing php artisan migrate --force`). See [Enterprise deployment](#enterprise-deployment).
 
-Simple config for Nginx:
+Simple config for nginx:
 
 ```
 server {
-	server_name filesharing.box.webinno.fr;
+	server_name files.yourcompany.com;
 	charset utf-8;
 
 	location / {
@@ -393,14 +398,16 @@ server {
 }
 ```
 
-You can also use in docker compose with the following template:
+With Docker Compose, put this `compose.yaml` in the repository root and run `docker compose up -d --build`:
 
 ```yaml
 services:
   app:
-    image: axeloz/filesharing:latest
+    build: .
+    image: filesharing:latest
     environment:
       APP_KEY: "<your_generated_key>"
+      APP_URL: "<your_url>"
       UPLOAD_MAX_FILESIZE: "1G"
       UPLOAD_MAX_FILES: "100"
       UPLOAD_LIMIT_IPS: "127.0.0.1"
