@@ -1,4 +1,4 @@
-import { humanSize } from '../lib/format.js';
+import { humanSize } from '../lib/human-size.js';
 
 export function registerUploadWizard() {
     const config = window.__uploadConfig ?? {};

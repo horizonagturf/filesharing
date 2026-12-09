@@ -64,28 +64,11 @@ class BrandingThemeTest extends TestCase
             ->assertDontSee(__('app.nav-admin'));
     }
 
-    public function test_footer_shows_project_credit_by_default(): void
+    public function test_footer_has_no_upstream_project_credit(): void
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('axeloz');
-    }
-
-    public function test_footer_hides_project_credit_when_disabled_in_database(): void
-    {
-        app(BrandingSettings::class)->set(BrandingSettings::KEY_SHOW_CREDIT, '0');
-
-        $this->get(route('login'))
-            ->assertOk()
-            ->assertDontSee('axeloz');
-    }
-
-    public function test_footer_hides_project_credit_when_disabled_in_env(): void
-    {
-        config(['branding.show_credit' => false]);
-
-        $this->get(route('login'))
-            ->assertOk()
+            ->assertDontSee('Made with')
             ->assertDontSee('axeloz');
     }
 }

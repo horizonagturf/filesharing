@@ -27,21 +27,21 @@ class UploadFormatBytesTest extends TestCase
         ];
     }
 
-    public function test_french_uses_octet_units_and_decimal_comma(): void
+    public function test_french_uses_octet_units(): void
     {
-        $this->assertSame('1,5 Mo', Upload::formatBytes(1_500_000, 'fr'));
+        $this->assertSame('1.5 Mo', Upload::formatBytes(1_500_000, 'fr'));
         $this->assertSame('512 o', Upload::formatBytes(512, 'fr'));
     }
 
-    public function test_german_uses_decimal_comma_with_byte_units(): void
+    public function test_german_uses_byte_units(): void
     {
-        $this->assertSame('1,5 MB', Upload::formatBytes(1_500_000, 'de'));
+        $this->assertSame('1.5 MB', Upload::formatBytes(1_500_000, 'de'));
     }
 
     public function test_defaults_to_the_application_locale(): void
     {
         app()->setLocale('fr');
 
-        $this->assertSame('2,0 Ko', Upload::formatBytes(2000));
+        $this->assertSame('2.0 Ko', Upload::formatBytes(2000));
     }
 }

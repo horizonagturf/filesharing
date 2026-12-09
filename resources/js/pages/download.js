@@ -1,4 +1,4 @@
-import { humanSize } from '../lib/format.js';
+import { humanSize } from '../lib/human-size.js';
 
 export function registerAlpineComponents() {
     Alpine.data('download', () => ({
