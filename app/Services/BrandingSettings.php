@@ -21,8 +21,6 @@ class BrandingSettings
 
     public const KEY_PRIVACY_URL = 'branding.privacy_url';
 
-    public const KEY_SHOW_CREDIT = 'branding.show_credit';
-
     public const KEY_MAIL_FROM_NAME = 'branding.mail_from_name';
 
     public const KEY_MAIL_FROM_ADDRESS = 'branding.mail_from_address';
@@ -103,17 +101,6 @@ class BrandingSettings
         return $this->get(self::KEY_MAIL_SENDER_MODE) === self::SENDER_MODE_USER
             ? self::SENDER_MODE_USER
             : self::SENDER_MODE_SYSTEM;
-    }
-
-    public function showCreditFooter(): bool
-    {
-        $value = $this->get(self::KEY_SHOW_CREDIT);
-
-        if ($value === null || $value === '') {
-            return (bool) config('branding.show_credit', true);
-        }
-
-        return $value !== '0';
     }
 
     public function logoUrl(): string
