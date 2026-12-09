@@ -10,12 +10,12 @@
             @if ($footerText)
                 <span>{{ $footerText }}</span>
             @endif
-            <a href="{{ route('help.index') }}" class="text-primary hover:underline">@lang('app.nav-help')</a>
+            <a href="{{ route('help.index') }}" class="py-2 text-primary hover:underline">@lang('app.nav-help')</a>
             @if ($tosUrl)
-                <a href="{{ $tosUrl }}" class="text-primary hover:underline" target="_blank" rel="noopener">@lang('app.nav-terms')</a>
+                <a href="{{ $tosUrl }}" class="py-2 text-primary hover:underline" target="_blank" rel="noopener">@lang('app.nav-terms')</a>
             @endif
             @if ($privacyUrl)
-                <a href="{{ $privacyUrl }}" class="text-primary hover:underline" target="_blank" rel="noopener">@lang('app.nav-privacy')</a>
+                <a href="{{ $privacyUrl }}" class="py-2 text-primary hover:underline" target="_blank" rel="noopener">@lang('app.nav-privacy')</a>
             @endif
         </div>
     </div>

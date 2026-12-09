@@ -30,12 +30,12 @@
     <x-slot:footer>
         <template x-if="modal.type === 'confirm'">
             <div class="flex justify-center gap-3">
-                <x-ui.button variant="secondary" size="sm" x-on:click="closeModal()">@lang('app.cancel')</x-ui.button>
-                <x-ui.button variant="primary" size="sm" x-on:click="confirmModal()">@lang('app.confirm')</x-ui.button>
+                <x-ui.button variant="secondary" x-on:click="closeModal()">@lang('app.cancel')</x-ui.button>
+                <x-ui.button variant="primary" x-on:click="confirmModal()">@lang('app.confirm')</x-ui.button>
             </div>
         </template>
         <template x-if="modal.type !== 'confirm'">
-            <x-ui.button variant="primary" size="sm" x-on:click="closeModal()">@lang('app.ok')</x-ui.button>
+            <x-ui.button variant="primary" x-on:click="closeModal()">@lang('app.ok')</x-ui.button>
         </template>
     </x-slot:footer>
 </x-ui.modal>

@@ -21,7 +21,7 @@
     </x-ui.page-header>
 
     <div class="grid gap-4 lg:grid-cols-3">
-        <div class="lg:col-span-1">
+        <div class="min-w-0 lg:col-span-1">
             <form class="dropzone relative min-h-[160px] rounded-lg" id="upload-frm" enctype="multipart/form-data">
                 <div class="absolute bottom-2 right-2 text-[.65rem] italic text-gray-500">
                     @lang('app.maximum-filesize') {{ Upload::fileMaxSize(true) }}
@@ -29,7 +29,7 @@
             </form>
         </div>
 
-        <div class="lg:col-span-2">
+        <div class="min-w-0 lg:col-span-2">
             <p class="text-sm text-gray-400" x-show="Object.keys(bundle.files).length == 0">@lang('app.no-file')</p>
 
             <ul class="max-h-80 divide-y divide-gray-100 overflow-y-auto rounded-lg ring-1 ring-gray-950/5" x-show="Object.keys(bundle.files).length > 0">
@@ -63,7 +63,7 @@
                             <span class="shrink-0 text-xs text-gray-500" x-text="humanSize(f.filesize)"></span>
                             <button
                                 type="button"
-                                class="shrink-0 rounded p-1.5 text-gray-400 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                                class="shrink-0 rounded p-2.5 text-gray-400 sm:p-1.5 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                                 :aria-label="deleteLabel(f)"
                                 :title="deleteLabel(f)"
                                 x-show="f.status !== 'uploading'"
