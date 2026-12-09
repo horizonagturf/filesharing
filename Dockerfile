@@ -22,8 +22,6 @@ RUN composer install --no-dev --no-interaction --optimize-autoloader --no-script
 
 FROM php:8.3-apache AS runtime
 
-LABEL maintainer="axeloz"
-
 SHELL ["/bin/bash", "-c"]
 
 RUN apt-get update -y && apt-get install -y \
