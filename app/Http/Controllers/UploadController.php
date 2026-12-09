@@ -68,6 +68,11 @@ class UploadController extends Controller
     {
         $this->approvalService->assertEditable($bundle);
 
+        // The bundle resource exposes expiry as an integer, so clients may echo it back as a number.
+        if (is_int($request->input('expiry'))) {
+            $request->merge(['expiry' => (string) $request->input('expiry')]);
+        }
+
         $request->validate([
             'expiry' => ['sometimes', 'required', 'string', Rule::in(Upload::allowedExpiryValues())],
             'title' => 'nullable|string|max:'.self::MAX_TITLE_LENGTH,

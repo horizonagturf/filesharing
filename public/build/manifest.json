@@ -1,6 +1,6 @@
 {
-  "_dayjs-config-Cy_8dFvx.js": {
-    "file": "assets/dayjs-config-Cy_8dFvx.js",
+  "_dayjs-config-B-vNSXrA.js": {
+    "file": "assets/dayjs-config-B-vNSXrA.js",
     "name": "dayjs-config"
   },
   "node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.woff2": {
@@ -29,21 +29,21 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CE15d061.js",
+    "file": "assets/app-SRd1CFxn.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_dayjs-config-Cy_8dFvx.js"
+      "_dayjs-config-B-vNSXrA.js"
     ]
   },
   "resources/js/upload.js": {
-    "file": "assets/upload-GkfTmjsY.js",
+    "file": "assets/upload-DkKTlzN8.js",
     "name": "upload",
     "src": "resources/js/upload.js",
     "isEntry": true,
     "imports": [
-      "_dayjs-config-Cy_8dFvx.js"
+      "_dayjs-config-B-vNSXrA.js"
     ],
     "css": [
       "assets/upload-DIpg9LUt.css"

@@ -247,6 +247,53 @@ class UploadWorkflowTest extends TestCase
         $this->assertSame('secret', $bundle->password);
     }
 
+    public function test_store_bundle_metadata_accepts_integer_expiry(): void
+    {
+        $user = User::factory()->create();
+        $slug = 'meta-int-'.Str::lower(Str::random(8));
+        $this->slugs[] = $slug;
+
+        $bundle = Bundle::create([
+            'user_id' => $user->id,
+            'slug' => $slug,
+            'owner_token' => substr(sha1($slug.'owner'), 0, 15),
+            'preview_token' => substr(sha1($slug.'preview'), 0, 15),
+            'share_mode' => ShareMode::StaticLink,
+            'completed' => false,
+            'status' => BundleStatus::Draft,
+            'expiry' => '86400',
+            'fullsize' => 0,
+            'max_downloads' => 0,
+            'downloads' => 0,
+        ]);
+
+        $headers = [
+            'X-Upload-Auth' => $bundle->owner_token,
+            'X-Requested-With' => 'XMLHttpRequest',
+        ];
+
+        // The wizard echoes back the integer expiry from BundleResource when the dropdown is untouched.
+        $this->actingAsUser($user)
+            ->postJson("/upload/{$slug}", [
+                'title' => 'Default expiry',
+                'expiry' => 86400,
+                'auth' => $bundle->owner_token,
+            ], $headers)
+            ->assertOk();
+
+        $bundle->refresh();
+        $this->assertSame('86400', $bundle->expiry);
+
+        // Values outside the allow-list are still rejected.
+        $this->actingAsUser($user)
+            ->postJson("/upload/{$slug}", [
+                'expiry' => 12345,
+                'auth' => $bundle->owner_token,
+            ], $headers)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('expiry');
+    }
+
     public function test_blocked_file_extension_returns_422(): void
     {
         Storage::fake('uploads');
