@@ -116,7 +116,7 @@ export function registerUploadWizard() {
                 url: BASE_URL + '/upload/' + this.bundle.slug,
                 method: 'POST',
                 data: {
-                    expiry: this.bundle.expiry,
+                    expiry: this.bundle.expiry == null ? '' : String(this.bundle.expiry),
                     title: this.bundle.title,
                     description: this.easymde ? this.easymde.value() : (this.bundle.description ?? ''),
                     max_downloads: this.bundle.max_downloads,

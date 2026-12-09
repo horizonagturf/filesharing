@@ -63,7 +63,8 @@ class BundleResource extends JsonResource
             'completed' => (bool) $this->completed,
             'status' => $this->status?->value,
             'status_label' => $this->status ? __('approval.status-'.$this->status->value) : null,
-            'expiry' => (int) $this->expiry,
+            // Keep the stored string form ('86400', 'forever') so it matches the wizard's <option> values.
+            'expiry' => $this->expiry === null ? null : (string) $this->expiry,
             'expires_at' => $this->expires_at,
             'slug' => $this->slug,
             'fullsize' => (int) $this->fullsize,

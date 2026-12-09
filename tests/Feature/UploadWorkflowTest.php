@@ -247,6 +247,111 @@ class UploadWorkflowTest extends TestCase
         $this->assertSame('secret', $bundle->password);
     }
 
+    public function test_store_bundle_metadata_accepts_integer_expiry(): void
+    {
+        $user = User::factory()->create();
+        $slug = 'meta-int-'.Str::lower(Str::random(8));
+        $this->slugs[] = $slug;
+
+        $bundle = Bundle::create([
+            'user_id' => $user->id,
+            'slug' => $slug,
+            'owner_token' => substr(sha1($slug.'owner'), 0, 15),
+            'preview_token' => substr(sha1($slug.'preview'), 0, 15),
+            'share_mode' => ShareMode::StaticLink,
+            'completed' => false,
+            'status' => BundleStatus::Draft,
+            'expiry' => '86400',
+            'fullsize' => 0,
+            'max_downloads' => 0,
+            'downloads' => 0,
+        ]);
+
+        $headers = [
+            'X-Upload-Auth' => $bundle->owner_token,
+            'X-Requested-With' => 'XMLHttpRequest',
+        ];
+
+        // Older clients may send the expiry as a JSON number.
+        $this->actingAsUser($user)
+            ->postJson("/upload/{$slug}", [
+                'title' => 'Default expiry',
+                'expiry' => 86400,
+                'auth' => $bundle->owner_token,
+            ], $headers)
+            ->assertOk();
+
+        $bundle->refresh();
+        $this->assertSame('86400', $bundle->expiry);
+
+        // Values outside the allow-list are still rejected.
+        $this->actingAsUser($user)
+            ->postJson("/upload/{$slug}", [
+                'expiry' => 12345,
+                'auth' => $bundle->owner_token,
+            ], $headers)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('expiry');
+    }
+
+    public function test_forever_expiry_round_trips_through_bundle_resource(): void
+    {
+        config(['sharing.allow_forever' => true]);
+
+        $user = User::factory()->create();
+        $slug = 'meta-forever-'.Str::lower(Str::random(8));
+        $this->slugs[] = $slug;
+
+        $bundle = Bundle::create([
+            'user_id' => $user->id,
+            'slug' => $slug,
+            'owner_token' => substr(sha1($slug.'owner'), 0, 15),
+            'preview_token' => substr(sha1($slug.'preview'), 0, 15),
+            'share_mode' => ShareMode::StaticLink,
+            'completed' => false,
+            'status' => BundleStatus::Draft,
+            'expiry' => '86400',
+            'fullsize' => 0,
+            'max_downloads' => 0,
+            'downloads' => 0,
+        ]);
+
+        $headers = [
+            'X-Upload-Auth' => $bundle->owner_token,
+            'X-Requested-With' => 'XMLHttpRequest',
+        ];
+
+        $first = $this->actingAsUser($user)
+            ->postJson("/upload/{$slug}", [
+                'expiry' => 'forever',
+                'auth' => $bundle->owner_token,
+            ], $headers)
+            ->assertOk();
+
+        // The resource must expose the stored value, not (int) 'forever' === 0,
+        // so the wizard's dropdown still matches and a second save is valid.
+        $this->assertSame('forever', $first->json('expiry'));
+
+        $this->actingAsUser($user)
+            ->postJson("/upload/{$slug}", [
+                'expiry' => $first->json('expiry'),
+                'auth' => $bundle->owner_token,
+            ], $headers)
+            ->assertOk()
+            ->assertJsonPath('expiry', 'forever');
+
+        $this->assertSame('forever', $bundle->fresh()->expiry);
+
+        // Numeric expiries come back as strings too, matching the <option> values.
+        $this->actingAsUser($user)
+            ->postJson("/upload/{$slug}", [
+                'expiry' => '3600',
+                'auth' => $bundle->owner_token,
+            ], $headers)
+            ->assertOk()
+            ->assertJsonPath('expiry', '3600');
+    }
+
     public function test_blocked_file_extension_returns_422(): void
     {
         Storage::fake('uploads');
