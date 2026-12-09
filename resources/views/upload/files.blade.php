@@ -56,7 +56,10 @@
                                     <x-ui.icon name="clock" class="h-4 w-4 text-amber-600" />
                                 </template>
                             </span>
-                            <span class="min-w-0 flex-1 truncate text-gray-900" x-text="f.original"></span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-gray-900" x-text="f.original"></span>
+                                <span class="block text-xs text-red-600" x-show="f.status === false && f.message" x-cloak x-text="f.message" role="status"></span>
+                            </span>
                             <span class="shrink-0 text-xs text-gray-500" x-text="humanSize(f.filesize)"></span>
                             <button
                                 type="button"

@@ -1,6 +1,6 @@
 {
-  "_dayjs-config-CoU9dbg5.js": {
-    "file": "assets/dayjs-config-CoU9dbg5.js",
+  "_dayjs-config-Dg5NVkey.js": {
+    "file": "assets/dayjs-config-Dg5NVkey.js",
     "name": "dayjs-config"
   },
   "node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2": {
@@ -37,21 +37,21 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-Chd1tHQU.js",
+    "file": "assets/app-CnvdqrcS.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_dayjs-config-CoU9dbg5.js"
+      "_dayjs-config-Dg5NVkey.js"
     ]
   },
   "resources/js/upload.js": {
-    "file": "assets/upload-DJDqk-Bd.js",
+    "file": "assets/upload-Cdfiz7fI.js",
     "name": "upload",
     "src": "resources/js/upload.js",
     "isEntry": true,
     "imports": [
-      "_dayjs-config-CoU9dbg5.js"
+      "_dayjs-config-Dg5NVkey.js"
     ],
     "css": [
       "assets/upload-DIpg9LUt.css"

@@ -357,7 +357,7 @@ export function registerUploadWizard() {
                 }
 
                 this.bundle.files[fileIndex].status = false;
-                this.bundle.files[fileIndex].message = message?.message ?? message;
+                this.bundle.files[fileIndex].message = this.uploadErrorText(message, xhr);
             });
 
             this.dropzone.on('success', (file, response) => {
@@ -571,6 +571,23 @@ export function registerUploadWizard() {
             } else {
                 finish(legacyCopy());
             }
+        },
+
+        // Dropzone hands us a string, a Laravel error object, or a raw proxy page (e.g. a 413 HTML body).
+        // Show something short and readable in every case.
+        uploadErrorText(message, xhr) {
+            const text = typeof message === 'string' ? message : message?.message;
+            const looksLikeHtml = typeof text === 'string' && /^\s*</.test(text);
+
+            if (text && ! looksLikeHtml && text.length <= 200) {
+                return text;
+            }
+
+            const status = xhr?.status;
+
+            return status
+                ? config.dictResponseError?.replace('{{statusCode}}', status)
+                : config.dictResponseError?.replace('{{statusCode}}', '');
         },
 
         deleteLabel(file) {

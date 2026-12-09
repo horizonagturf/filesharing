@@ -100,7 +100,9 @@ class BundleInvitationService
     {
         $recipient->update(['invited_at' => now()]);
 
-        Mail::to($recipient->email)->queue(new BundleInvitationMail($recipient));
+        // Queued mail is rendered by a worker that knows nothing about this request,
+        // so carry the current language along explicitly.
+        Mail::to($recipient->email)->locale(app()->getLocale())->queue(new BundleInvitationMail($recipient));
 
         Audit::log(AuditEvent::InvitationSent, [
             'bundle' => $recipient->bundle,
@@ -147,7 +149,7 @@ class BundleInvitationService
             'otp_attempts' => 0,
         ]);
 
-        Mail::to($recipient->email)->queue(new BundleOtpMail($recipient, $code));
+        Mail::to($recipient->email)->locale(app()->getLocale())->queue(new BundleOtpMail($recipient, $code));
 
         Audit::log(AuditEvent::OtpRequested, [
             'bundle' => $recipient->bundle,
