@@ -59,4 +59,5 @@ return [
         'size' => 'Size',
         'reason' => 'Reason',
     ],
+    'send-denial' => 'Send denial',
 ];

@@ -10,21 +10,28 @@ export function registerAlpineComponents() {
         loading: false,
 
         loginUser() {
-            let errors = false;
-            document.getElementById('user-login').setCustomValidity('');
-            document.getElementById('user-password').setCustomValidity('');
-
-            if (! this.user.login) {
-                document.getElementById('user-login').setCustomValidity('Field is required');
-                errors = true;
+            if (this.loading) {
+                return false;
             }
 
-            if (! this.user.password) {
-                document.getElementById('user-password').setCustomValidity('Field is required');
-                errors = true;
-            }
+            const fields = [
+                ['user-login', this.user.login],
+                ['user-password', this.user.password],
+            ];
+            let firstInvalid = null;
 
-            if (errors) {
+            fields.forEach(([id, value]) => {
+                const input = document.getElementById(id);
+                input.setCustomValidity(value ? '' : (window.__fieldRequired ?? 'This field is required'));
+
+                if (! value && firstInvalid === null) {
+                    firstInvalid = input;
+                }
+            });
+
+            if (firstInvalid !== null) {
+                firstInvalid.reportValidity();
+
                 return false;
             }
 

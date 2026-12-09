@@ -12,6 +12,7 @@
     <x-ui.page-header :title="__('app.upload-files-title')">
         <x-slot:actions>
             <div class="flex items-center gap-2 text-xs">
+                <span class="text-gray-500" x-show="countFilesOnServer() > 0" x-cloak :title="@js(__('app.fullsize'))" x-text="humanSize(totalUploadedSize())"></span>
                 <x-ui.badge variant="primary" x-text="countFilesOnServer()"></x-ui.badge>
                 <span class="text-gray-400">/</span>
                 <x-ui.badge variant="gray" x-text="maxFiles"></x-ui.badge>
@@ -31,7 +32,7 @@
         <div class="lg:col-span-2">
             <p class="text-sm text-gray-400" x-show="Object.keys(bundle.files).length == 0">@lang('app.no-file')</p>
 
-            <ul class="max-h-48 divide-y divide-gray-100 overflow-y-auto rounded-lg ring-1 ring-gray-950/5" x-show="Object.keys(bundle.files).length > 0">
+            <ul class="max-h-80 divide-y divide-gray-100 overflow-y-auto rounded-lg ring-1 ring-gray-950/5" x-show="Object.keys(bundle.files).length > 0">
                 <template x-for="(f, k) in bundle.files" :key="k">
                     <li class="relative flex items-center px-3 py-2 text-sm hover:bg-gray-50">
                         <div class="absolute inset-y-0 left-0 bg-primary/20 transition-all" :style="'width: ' + (f.progress || 0) + '%;'"></div>

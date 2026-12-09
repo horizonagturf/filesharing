@@ -1,3 +1,5 @@
+import { humanSize } from '../lib/format.js';
+
 export function registerAlpineComponents() {
     Alpine.data('bundle', () => ({
         bundles: [],
@@ -9,6 +11,8 @@ export function registerAlpineComponents() {
         currentBundle: null,
         ownerToken: null,
         loading: false,
+        search: '',
+        showExpired: false,
 
         parseExpiresAt(expiresAt) {
             if (expiresAt == null || expiresAt === '') {
@@ -38,6 +42,7 @@ export function registerAlpineComponents() {
 
                     const expiresAt = this.parseExpiresAt(bundle.expires_at);
                     if (expiresAt != null && expiresAt.isValid() && expiresAt.isBefore(dayjs())) {
+                        bundle.is_expired = true;
                         this.expired.push(bundle);
                     } else if (bundle.status === 'pending_approval') {
                         this.awaitingApproval.push(bundle);
@@ -104,14 +109,88 @@ export function registerAlpineComponents() {
             return map[status] ?? 'primary';
         },
 
+        isSearching() {
+            return this.search.trim() !== '';
+        },
+
+        bundleTitle(bundle) {
+            return bundle.title || window.__untitledLabel;
+        },
+
+        matchesSearch(bundle) {
+            if (! this.isSearching()) {
+                return true;
+            }
+
+            return this.bundleTitle(bundle).toLowerCase().includes(this.search.trim().toLowerCase());
+        },
+
+        openUrl(bundle) {
+            return BASE_URL + '/upload/' + bundle.slug;
+        },
+
+        filesCount(bundle) {
+            return Array.isArray(bundle.files) ? bundle.files.length : 0;
+        },
+
+        humanSize(value) {
+            return humanSize(value);
+        },
+
+        statusLabel(bundle) {
+            if (bundle.is_expired) {
+                return window.__expiredLabel;
+            }
+
+            return bundle.status_label || null;
+        },
+
+        statusBadgeClass(bundle) {
+            const classes = {
+                gray: 'fi-badge-gray',
+                warning: 'fi-badge-warning',
+                danger: 'fi-badge-danger',
+                success: 'fi-badge-success',
+                primary: 'fi-badge-primary',
+            };
+
+            return classes[bundle.is_expired ? 'gray' : this.statusVariant(bundle.status)] ?? classes.gray;
+        },
+
+        expiryLabel(bundle) {
+            const expiresAt = this.parseExpiresAt(bundle.expires_at);
+            if (expiresAt) {
+                return expiresAt.fromNow();
+            }
+
+            return bundle.completed ? window.__foreverLabel : '\u2014';
+        },
+
+        expiryTitle(bundle) {
+            const expiresAt = this.parseExpiresAt(bundle.expires_at);
+
+            return expiresAt ? expiresAt.format('YYYY-MM-DD HH:mm') : '';
+        },
+
+        showExpiredLabel(count) {
+            return window.__showExpiredLabel.replace(':count', count);
+        },
+
+        // Expired bundles are collapsed unless the user opens them or is searching.
+        isCollapsed(group) {
+            return group.key === 'expired' && ! this.showExpired && ! this.isSearching();
+        },
+
         allGrouped() {
             return [
-                { key: 'drafts', label: window.__pendingLabel, items: this.drafts, variant: 'gray' },
-                { key: 'awaitingApproval', label: window.__pendingApprovalLabel, items: this.awaitingApproval, variant: 'warning' },
-                { key: 'denied', label: window.__deniedLabel, items: this.denied, variant: 'danger' },
-                { key: 'active', label: window.__activeLabel, items: this.active, variant: 'success' },
-                { key: 'expired', label: window.__expiredLabel, items: this.expired, variant: 'gray' },
-            ].filter((group) => group.items.length > 0);
+                { key: 'drafts', label: window.__pendingLabel, items: this.drafts },
+                { key: 'awaitingApproval', label: window.__pendingApprovalLabel, items: this.awaitingApproval },
+                { key: 'denied', label: window.__deniedLabel, items: this.denied },
+                { key: 'active', label: window.__activeLabel, items: this.active },
+                { key: 'expired', label: window.__expiredLabel, items: this.expired },
+            ]
+                .map((group) => ({ ...group, items: group.items.filter((bundle) => this.matchesSearch(bundle)) }))
+                .filter((group) => group.items.length > 0);
         },
 
         bundlesFromWindow() {

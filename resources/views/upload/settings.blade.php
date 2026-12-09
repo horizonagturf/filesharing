@@ -22,7 +22,7 @@
             ></textarea>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-2">
             <x-ui.select id="upload-expiry" name="expiry" :label="__('app.upload-expiry')" required x-model="bundle.expiry">
                 @if (config('sharing.allow_forever', true))
                     <option value="forever">@lang('app.forever')</option>
@@ -41,16 +41,29 @@
                 :label="__('app.max-downloads')"
                 x-model="bundle.max_downloads"
             />
+        </div>
 
-            <x-ui.input
-                id="upload-password"
-                type="text"
-                name="password"
-                maxlength="100"
-                :label="__('app.bundle-password')"
-                :placeholder="__('app.leave-empty')"
-                x-model="bundle.password"
-            />
+        <div class="space-y-1" x-data="{ reveal: false }">
+            <x-ui.label for="upload-password">@lang('app.bundle-password')</x-ui.label>
+            <div class="flex gap-2">
+                <input
+                    id="upload-password"
+                    name="password"
+                    maxlength="100"
+                    autocomplete="new-password"
+                    class="fi-input min-w-0 flex-1"
+                    placeholder="{{ __('app.leave-empty') }}"
+                    :type="reveal ? 'text' : 'password'"
+                    x-model="bundle.password"
+                />
+                <x-ui.button variant="secondary" x-on:click="reveal = ! reveal" x-bind:aria-pressed="reveal">
+                    <span x-show="! reveal">@lang('app.show-password')</span>
+                    <span x-show="reveal" x-cloak>@lang('app.hide-password')</span>
+                </x-ui.button>
+                <x-ui.button variant="secondary" x-on:click="generatePassword(); reveal = true">
+                    @lang('app.generate-password')
+                </x-ui.button>
+            </div>
         </div>
 
         @include('upload._share-mode')

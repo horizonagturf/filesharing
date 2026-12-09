@@ -6,6 +6,14 @@ export function registerAlpineComponents() {
         loading: false,
         modal: { show: false, text: '', action: null },
 
+        toggleDenyForm() {
+            this.denyForm = ! this.denyForm;
+
+            if (this.denyForm) {
+                this.$nextTick(() => document.getElementById('deny-reason')?.focus());
+            }
+        },
+
         showModal(text, action) {
             this.modal.text = text;
             this.modal.action = action;

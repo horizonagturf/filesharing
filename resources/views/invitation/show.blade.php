@@ -32,7 +32,7 @@
 
     <div class="space-y-6 max-w-md">
         <div>
-            <p class="mb-2 text-sm font-medium text-gray-700">@lang('invitation.invitation-request-otp')</p>
+            <p class="mb-2 text-sm text-gray-600">@lang('invitation.invitation-request-otp-help', ['email' => $recipient->email])</p>
             <form method="POST" action="{{ $otpRequestUrl }}">
                 @csrf
                 <x-ui.button type="submit" variant="primary" class="w-full">
@@ -42,7 +42,6 @@
         </div>
 
         <div class="border-t border-gray-100 pt-6">
-            <p class="mb-2 text-sm font-medium text-gray-700">@lang('invitation.invitation-verify-otp')</p>
             <form method="POST" action="{{ $otpVerifyUrl }}" class="space-y-4">
                 @csrf
                 <x-ui.input
@@ -55,7 +54,8 @@
                     required
                     :label="__('invitation.invitation-code-label')"
                     :hint="__('invitation.invitation-code-help', ['email' => $recipient->email])"
-                    class="text-center tracking-widest text-lg"
+                    input-class="text-center text-lg tracking-widest"
+                    autocomplete="one-time-code"
                 />
                 <x-ui.button type="submit" variant="primary" class="w-full">
                     @lang('invitation.invitation-verify-otp')

@@ -87,6 +87,35 @@ class Upload
         }
     }
 
+    /**
+     * Format a byte count with decimal (1000-based) units, e.g. 1500000 => "1.5 MB".
+     * Matches resources/js/lib/format.js (French uses o/Ko/Mo/Go and a decimal comma).
+     */
+    public static function formatBytes(int|float $bytes, ?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+        $units = $locale === 'fr' ? ['o', 'Ko', 'Mo', 'Go', 'To'] : ['B', 'KB', 'MB', 'GB', 'TB'];
+        $decimalSeparator = in_array($locale, ['fr', 'de'], true) ? ',' : '.';
+
+        $size = max(0.0, (float) $bytes);
+        $unit = 0;
+
+        while ($size >= 1000 && $unit < count($units) - 1) {
+            $size /= 1000;
+            $unit++;
+        }
+
+        // Rounding to one decimal can reach 1000 (e.g. 999,960 B); move up a unit.
+        if ($unit > 0 && $unit < count($units) - 1 && round($size, 1) >= 1000) {
+            $size /= 1000;
+            $unit++;
+        }
+
+        $decimals = $unit === 0 ? 0 : 1;
+
+        return number_format($size, $decimals, $decimalSeparator, '').' '.$units[$unit];
+    }
+
     public static function fileMaxSize(bool $human = false): string
     {
         $values = [

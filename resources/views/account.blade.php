@@ -25,7 +25,7 @@
             <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.account-roles')</dt>
             <dd class="mt-1 flex flex-wrap gap-1">
                 @foreach ($user->roleSlugs() as $role)
-                    <x-ui.badge variant="primary">{{ $role }}</x-ui.badge>
+                    <x-ui.badge variant="primary">{{ \Illuminate\Support\Facades\Lang::has('app.role-'.$role) ? __('app.role-'.$role) : $role }}</x-ui.badge>
                 @endforeach
             </dd>
         </div>
@@ -44,19 +44,6 @@
         </div>
 
         <div>
-            <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.account-approval-override')</dt>
-            <dd class="mt-1 text-sm text-gray-900">
-                @if ($user->requires_approval === null)
-                    @lang('app.account-approval-inherit')
-                @elseif ($user->requires_approval)
-                    @lang('app.yes')
-                @else
-                    @lang('app.no')
-                @endif
-            </dd>
-        </div>
-
-        <div>
             <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.account-approval-effective')</dt>
             <dd class="mt-1">
                 <x-ui.badge :variant="$requiresApproval ? 'warning' : 'success'">
@@ -67,7 +54,7 @@
 
         <div>
             <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.account-last-login')</dt>
-            <dd class="mt-1 text-sm text-gray-900">{{ $user->last_login_at?->format('Y-m-d H:i') ?? '—' }}</dd>
+            <dd class="mt-1 text-sm text-gray-900">{{ $user->last_login_at?->translatedFormat('j M Y, H:i') ?? '—' }}</dd>
         </div>
     </dl>
 

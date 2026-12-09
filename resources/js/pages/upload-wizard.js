@@ -163,45 +163,66 @@ export function registerUploadWizard() {
         },
 
         validateSettingsStep() {
-            let valid = true;
-            const fields = ['upload-title', 'upload-expiry', 'upload-max-downloads'];
-
-            fields.forEach((id) => {
-                document.getElementById(id)?.setCustomValidity('');
-            });
-            document.getElementById('upload-recipients')?.setCustomValidity('');
-
-            if (this.otpIsRequired()) {
-                const emails = this.parseRecipients(this.bundle.recipients_text || '');
-                if (emails.length === 0) {
-                    document.getElementById('upload-recipients')?.setCustomValidity('Field is required');
-                    valid = false;
-                }
-            }
+            const required = config.fieldRequired ?? 'This field is required';
+            // Field ids in page order, so the first problem is the one the user is shown.
+            const ids = ['upload-title', 'upload-expiry', 'upload-max-downloads', 'upload-recipients'];
+            const problems = {};
 
             if (! this.bundle.title) {
-                document.getElementById('upload-title')?.setCustomValidity('Field is required');
-                valid = false;
+                problems['upload-title'] = required;
             }
 
             if (this.bundle.expiry == null || this.bundle.expiry === '') {
-                document.getElementById('upload-expiry')?.setCustomValidity('Field is required');
-                valid = false;
+                problems['upload-expiry'] = required;
             }
 
             const maxDownloads = Number(this.bundle.max_downloads);
             if (Number.isNaN(maxDownloads) || maxDownloads < 0 || maxDownloads > 999) {
-                document.getElementById('upload-max-downloads')?.setCustomValidity('Invalid number of max downloads');
-                valid = false;
+                problems['upload-max-downloads'] = config.invalidMaxDownloads ?? 'Invalid number of downloads';
             }
 
-            if (! valid) {
-                [...fields, 'upload-recipients'].forEach((id) => {
-                    document.getElementById(id)?.reportValidity();
-                });
+            if (this.otpIsRequired() && this.parseRecipients(this.bundle.recipients_text || '').length === 0) {
+                problems['upload-recipients'] = required;
             }
 
-            return valid;
+            ids.forEach((id) => {
+                document.getElementById(id)?.setCustomValidity(problems[id] ?? '');
+            });
+
+            const firstInvalid = ids.find((id) => problems[id]);
+            if (firstInvalid) {
+                document.getElementById(firstInvalid)?.reportValidity();
+
+                return false;
+            }
+
+            return true;
+        },
+
+        totalUploadedSize() {
+            return Object.values(this.bundle?.files ?? {})
+                .filter((file) => file.status === true)
+                .reduce((sum, file) => sum + (Number(file.filesize) || 0), 0);
+        },
+
+        // Random password from an alphabet without look-alike characters (0/O, 1/l/I).
+        generatePassword() {
+            const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+            const length = 16;
+            const limit = 256 - (256 % alphabet.length);
+            let result = '';
+
+            while (result.length < length) {
+                const bytes = crypto.getRandomValues(new Uint8Array(length));
+                for (const byte of bytes) {
+                    // Rejection sampling keeps every character equally likely.
+                    if (byte < limit && result.length < length) {
+                        result += alphabet[byte % alphabet.length];
+                    }
+                }
+            }
+
+            this.bundle.password = result;
         },
 
         hasUploadsInProgress() {

@@ -44,4 +44,5 @@ return [
         'otp-body' => 'Your verification code is:',
         'otp-expires' => 'This code expires in :minutes minutes.',
     ],
+    'invitation-request-otp-help' => 'We will email a 6-digit code to :email.',
 ];
