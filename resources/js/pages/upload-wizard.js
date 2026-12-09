@@ -1,3 +1,5 @@
+import { humanSize } from '../lib/human-size.js';
+
 export function registerUploadWizard() {
     const config = window.__uploadConfig ?? {};
 
@@ -441,17 +443,7 @@ export function registerUploadWizard() {
         },
 
         humanSize(val) {
-            if (val >= 100000000) {
-                return (val / 1000000000).toFixed(1) + ' Go';
-            }
-            if (val >= 1000000) {
-                return (val / 1000000).toFixed(1) + ' Mo';
-            }
-            if (val >= 1000) {
-                return (val / 1000).toFixed(1) + ' Ko';
-            }
-
-            return val + ' o';
+            return humanSize(val);
         },
 
         uuid() {

@@ -27,20 +27,6 @@ Both links share the same authorization code. A scheduled background task remove
 - multilingual (EN, FR, DE and KR)
 - secured by tokens, authentication codes and non-publicly-accessible files
 
-## Demo
-
-### Online Demo
-
-You may visit my [Online Demo](https://filesharing.webinno.fr/)
-
-### Video Demo
-
-A video demo is available [on Youtube](https://youtu.be/hO4tRaZa4N4)
-
-### Screenshot
-
-![demo image](https://github.com/axeloz/filesharing/blob/main/public/images/capture.png "Demo Image")
-
 ## Requirements
 
 - PHP >= 8.3 with Ctype, OpenSSL, Mbstring, Tokenizer, XML, JSON, and ZipArchive extensions
