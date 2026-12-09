@@ -26,8 +26,8 @@
             <span x-text="modal.text"></span>
 
             <x-slot:footer>
-                <x-ui.button variant="secondary" size="sm" x-on:click="modal.show = false">@lang('app.cancel')</x-ui.button>
-                <x-ui.button variant="primary" size="sm" x-on:click="confirmModal()" busy="loading">@lang('app.confirm')</x-ui.button>
+                <x-ui.button variant="secondary" x-on:click="modal.show = false">@lang('app.cancel')</x-ui.button>
+                <x-ui.button variant="primary" x-on:click="confirmModal()" busy="loading">@lang('app.confirm')</x-ui.button>
             </x-slot:footer>
         </x-ui.modal>
 
@@ -37,7 +37,7 @@
         />
 
         <div class="grid gap-6 lg:grid-cols-3">
-            <div class="space-y-6 lg:col-span-2">
+            <div class="min-w-0 space-y-6 lg:col-span-2">
                 @if ($approvalRequest->bundle->description)
                     <div class="prose prose-sm max-w-none text-gray-700">
                         {!! \App\Support\SafeMarkdown::render($approvalRequest->bundle->description) !!}
@@ -96,7 +96,7 @@
                 @endif
             </div>
 
-            <div class="space-y-4">
+            <div class="min-w-0 space-y-4">
                 <template x-if="error">
                     <x-ui.alert variant="danger" x-text="error"></x-ui.alert>
                 </template>

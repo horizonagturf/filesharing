@@ -5,23 +5,23 @@
 @section('content')
     <x-ui.page-header :title="__('app.account-title')" />
 
-    <dl class="grid gap-4 sm:grid-cols-2">
-        <div>
+    <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="min-w-0">
             <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.account-name')</dt>
-            <dd class="mt-1 text-sm text-gray-900">{{ $user->name ?? '—' }}</dd>
+            <dd class="mt-1 break-words text-sm text-gray-900">{{ $user->name ?? '—' }}</dd>
         </div>
 
-        <div>
+        <div class="min-w-0">
             <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.login')</dt>
-            <dd class="mt-1 text-sm text-gray-900">{{ $user->username }}</dd>
+            <dd class="mt-1 break-words text-sm text-gray-900">{{ $user->username }}</dd>
         </div>
 
-        <div>
+        <div class="min-w-0">
             <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.account-email')</dt>
-            <dd class="mt-1 text-sm text-gray-900">{{ $user->email ?? '—' }}</dd>
+            <dd class="mt-1 break-words text-sm text-gray-900">{{ $user->email ?? '—' }}</dd>
         </div>
 
-        <div>
+        <div class="min-w-0">
             <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.account-roles')</dt>
             <dd class="mt-1 flex flex-wrap gap-1">
                 @foreach ($user->roleSlugs() as $role)
@@ -30,7 +30,7 @@
             </dd>
         </div>
 
-        <div class="sm:col-span-2">
+        <div class="min-w-0 sm:col-span-2">
             <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.account-groups')</dt>
             <dd class="mt-1 flex flex-wrap gap-1">
                 @if ($user->groups->isEmpty())
@@ -43,7 +43,7 @@
             </dd>
         </div>
 
-        <div>
+        <div class="min-w-0">
             <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.account-approval-effective')</dt>
             <dd class="mt-1">
                 <x-ui.badge :variant="$requiresApproval ? 'warning' : 'success'">
@@ -52,9 +52,9 @@
             </dd>
         </div>
 
-        <div>
+        <div class="min-w-0">
             <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.account-last-login')</dt>
-            <dd class="mt-1 text-sm text-gray-900">{{ $user->last_login_at?->translatedFormat('j M Y, H:i') ?? '—' }}</dd>
+            <dd class="mt-1 break-words text-sm text-gray-900">{{ $user->last_login_at?->translatedFormat('j M Y, H:i') ?? '—' }}</dd>
         </div>
     </dl>
 
