@@ -100,4 +100,9 @@ return [
     'ok' => 'OK',
     'add-files-first' => 'Ajoutez au moins un fichier pour continuer.',
     'wait-for-uploads' => 'Patientez jusqu\'à la fin du téléversement de vos fichiers.',
+    'copy' => 'Copier',
+    'copy-failed' => 'Copie automatique impossible. Le lien est sélectionné : appuyez sur Ctrl+C pour le copier.',
+    'delete-file-named' => 'Supprimer :name',
+    'downloads-remaining' => 'Téléchargements restants',
+    'bundle-no-files' => 'Cette archive ne contient aucun fichier.',
 ];

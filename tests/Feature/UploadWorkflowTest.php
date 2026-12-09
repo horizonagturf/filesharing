@@ -104,6 +104,52 @@ class UploadWorkflowTest extends TestCase
             ->assertSee('document.txt');
     }
 
+    public function test_bundle_settings_accept_integer_expiry_as_sent_by_bundle_json(): void
+    {
+        Storage::fake('uploads');
+
+        $user = User::factory()->create(['requires_approval' => false]);
+        $group = Group::create([
+            'name' => 'Static link group',
+            'slug' => 'static-link-group',
+            'requires_approval' => false,
+            'allow_static_links' => true,
+        ]);
+        $user->groups()->attach($group);
+        $slug = 'expiry-'.Str::lower(Str::random(8));
+        $this->slugs[] = $slug;
+
+        $bundle = Bundle::create([
+            'user_id' => $user->id,
+            'slug' => $slug,
+            'owner_token' => substr(sha1($slug.'owner'), 0, 15),
+            'preview_token' => substr(sha1($slug.'preview'), 0, 15),
+            'share_mode' => ShareMode::StaticLink,
+            'completed' => false,
+            'status' => BundleStatus::Draft,
+            'expiry' => '86400',
+            'fullsize' => 0,
+            'max_downloads' => 0,
+            'downloads' => 0,
+        ]);
+
+        $this->actingAsUser($user)
+            ->postJson("/upload/{$slug}", [
+                'title' => 'Integer expiry',
+                'expiry' => 86400,
+                'max_downloads' => 0,
+                'share_mode' => ShareMode::StaticLink->value,
+                'auth' => $bundle->owner_token,
+            ], [
+                'X-Upload-Auth' => $bundle->owner_token,
+                'X-Requested-With' => 'XMLHttpRequest',
+            ])
+            ->assertOk()
+            ->assertJsonPath('title', 'Integer expiry');
+
+        $this->assertSame('86400', (string) $bundle->fresh()->expiry);
+    }
+
     public function test_guest_can_upload_and_complete_bundle_when_ip_upload_allowed(): void
     {
         Storage::fake('uploads');

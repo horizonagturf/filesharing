@@ -55,27 +55,8 @@
                 <x-ui.page-header :title="__('app.download-links')" />
 
                 <div class="space-y-4">
-                    <div class="relative">
-                        <x-ui.label>@lang('app.preview-link')</x-ui.label>
-                        <x-ui.tooltip x-show="copynotify.preview" x-on:click.away="copynotify.preview = false" />
-                        <div class="mt-1 flex overflow-hidden rounded-lg ring-1 ring-gray-300 focus-within:ring-2 focus-within:ring-primary">
-                            <input id="copy-preview" x-model="bundle.preview_link" class="fi-input !rounded-none !shadow-none !ring-0 flex-1" type="text" readonly x-on:click="selectCopy($el)" />
-                            <a class="flex items-center px-3 text-gray-500 hover:text-primary" title="@lang('app.open-in-a-new-tab')" :href="bundle.preview_link" target="_blank" rel="noopener">
-                                <x-ui.icon name="arrow-top-right-on-square" class="h-4 w-4" />
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="relative">
-                        <x-ui.label>@lang('app.direct-link')</x-ui.label>
-                        <x-ui.tooltip x-show="copynotify.direct_download" x-on:click.away="copynotify.direct_download = false" />
-                        <div class="mt-1 flex overflow-hidden rounded-lg ring-1 ring-gray-300 focus-within:ring-2 focus-within:ring-primary">
-                            <input id="copy-direct-download" x-model="bundle.download_link" class="fi-input !rounded-none !shadow-none !ring-0 flex-1" type="text" readonly x-on:click="selectCopy($el)" />
-                            <a class="flex items-center px-3 text-gray-500 hover:text-primary" title="@lang('app.open-in-a-new-tab')" :href="bundle.download_link" target="_blank" rel="noopener">
-                                <x-ui.icon name="arrow-top-right-on-square" class="h-4 w-4" />
-                            </a>
-                        </div>
-                    </div>
+                    <x-upload.copy-link name="preview" field="preview_link" input-id="copy-preview" :label="__('app.preview-link')" />
+                    <x-upload.copy-link name="direct_download" field="download_link" input-id="copy-direct-download" :label="__('app.direct-link')" />
                 </div>
 
                 <div class="mt-8 flex justify-end">

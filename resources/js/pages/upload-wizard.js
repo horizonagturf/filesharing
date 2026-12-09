@@ -10,10 +10,12 @@ export function registerUploadWizard() {
         completed: false,
         step: 0,
         maxFiles: config.maxFiles ?? 0,
+        // false | 'copied' | 'failed'
         copynotify: {
             preview: false,
             direct_download: false,
         },
+        copyTimers: {},
         busy: false,
         modal: {
             show: false,
@@ -122,7 +124,8 @@ export function registerUploadWizard() {
                 url: BASE_URL + '/upload/' + this.bundle.slug,
                 method: 'POST',
                 data: {
-                    expiry: this.bundle.expiry,
+                    // BundleResource sends expiry as a number, the API expects a string.
+                    expiry: this.bundle.expiry == null ? '' : String(this.bundle.expiry),
                     title: this.bundle.title,
                     description: this.easymde ? this.easymde.value() : (this.bundle.description ?? ''),
                     max_downloads: this.bundle.max_downloads,
@@ -514,21 +517,44 @@ export function registerUploadWizard() {
         },
 
         selectCopy(el) {
-            el.select();
+            this.copyLink(el.id === 'copy-preview' ? 'preview' : 'direct_download');
+        },
 
-            if (! navigator.clipboard) {
+        copyLink(key) {
+            const el = document.getElementById(key === 'preview' ? 'copy-preview' : 'copy-direct-download');
+            if (! el) {
                 return;
             }
 
-            navigator.clipboard.writeText(el.value).then(() => {
-                const key = el.id === 'copy-preview' ? 'preview' : 'direct_download';
-                if (this.copynotify[key] === false) {
-                    this.copynotify[key] = true;
-                    setTimeout(() => {
-                        this.copynotify[key] = false;
-                    }, 2000);
+            el.select();
+            el.setSelectionRange(0, el.value.length);
+
+            const finish = (ok) => {
+                this.copynotify[key] = ok ? 'copied' : 'failed';
+                clearTimeout(this.copyTimers[key]);
+                this.copyTimers[key] = setTimeout(() => {
+                    this.copynotify[key] = false;
+                }, ok ? 2000 : 8000);
+            };
+
+            // execCommand works on plain-HTTP origins where the async clipboard API is unavailable.
+            const legacyCopy = () => {
+                try {
+                    return document.execCommand('copy');
+                } catch {
+                    return false;
                 }
-            });
+            };
+
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(el.value).then(() => finish(true), () => finish(legacyCopy()));
+            } else {
+                finish(legacyCopy());
+            }
+        },
+
+        deleteLabel(file) {
+            return (config.deleteFileLabel ?? 'Delete :name').replace(':name', file?.original ?? '');
         },
 
         parseExpiresAt(expiresAt) {

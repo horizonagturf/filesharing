@@ -122,4 +122,9 @@ return [
     'ok' => 'OK',
     'add-files-first' => 'Add at least one file to continue.',
     'wait-for-uploads' => 'Wait for your files to finish uploading.',
+    'copy' => 'Copy',
+    'copy-failed' => 'Could not copy automatically. The link is selected: press Ctrl+C to copy it.',
+    'delete-file-named' => 'Delete :name',
+    'downloads-remaining' => 'Downloads remaining',
+    'bundle-no-files' => 'This bundle has no files.',
 ];

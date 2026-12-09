@@ -17,6 +17,11 @@ export function registerAlpineComponents() {
             return ! this.metadata.password_required || this.metadata.password_unlocked;
         },
 
+        // Only meaningful when the sender set a limit (max_downloads > 0).
+        get downloadsRemaining() {
+            return Math.max(0, (this.metadata.max_downloads ?? 0) - (this.metadata.downloads ?? 0));
+        },
+
         parseExpiresAt(expiresAt) {
             if (expiresAt == null || expiresAt === '') {
                 return null;

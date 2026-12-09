@@ -33,11 +33,7 @@
 
             <ul class="max-h-48 divide-y divide-gray-100 overflow-y-auto rounded-lg ring-1 ring-gray-950/5" x-show="Object.keys(bundle.files).length > 0">
                 <template x-for="(f, k) in bundle.files" :key="k">
-                    <li
-                        title="{{ __('app.click-to-remove') }}"
-                        class="relative flex cursor-pointer items-center px-3 py-2 text-sm hover:bg-gray-50"
-                        x-on:click="deleteFile(f)"
-                    >
+                    <li class="relative flex items-center px-3 py-2 text-sm hover:bg-gray-50">
                         <div class="absolute inset-y-0 left-0 bg-primary/20 transition-all" :style="'width: ' + (f.progress || 0) + '%;'"></div>
 
                         <div class="relative flex w-full items-center gap-2">
@@ -61,6 +57,16 @@
                             </span>
                             <span class="min-w-0 flex-1 truncate text-gray-900" x-text="f.original"></span>
                             <span class="shrink-0 text-xs text-gray-500" x-text="humanSize(f.filesize)"></span>
+                            <button
+                                type="button"
+                                class="shrink-0 rounded p-1.5 text-gray-400 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                                :aria-label="deleteLabel(f)"
+                                :title="deleteLabel(f)"
+                                x-show="f.status !== 'uploading'"
+                                x-on:click="deleteFile(f)"
+                            >
+                                <x-ui.icon name="trash" class="h-4 w-4" />
+                            </button>
                         </div>
                     </li>
                 </template>

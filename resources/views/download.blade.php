@@ -11,7 +11,7 @@
 
 @section('content')
     <div x-data="download">
-        <x-ui.page-header :title="__('app.preview-bundle')">
+        <x-ui.page-header :title="$bundle['title'] ?? __('app.preview-bundle')">
             <x-slot:actions>
                 <x-ui.button
                     variant="primary"
@@ -23,6 +23,8 @@
                 </x-ui.button>
             </x-slot:actions>
         </x-ui.page-header>
+
+        <div class="prose prose-sm -mt-3 mb-6 max-w-none text-gray-700" x-show="metadata.description_html" x-cloak x-html="metadata.description_html"></div>
 
         <div
             class="mb-6 rounded-lg bg-amber-50 px-4 py-3 ring-1 ring-amber-200"
@@ -53,10 +55,6 @@
 
         <dl class="mb-6 grid gap-4 sm:grid-cols-2">
             <div>
-                <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.upload-title')</dt>
-                <dd class="mt-1 text-sm text-gray-900" x-text="metadata.title"></dd>
-            </div>
-            <div>
                 <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.created-at')</dt>
                 <dd class="mt-1 text-sm text-gray-900" x-text="created_at"></dd>
             </div>
@@ -75,23 +73,15 @@
                 <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.fullsize')</dt>
                 <dd class="mt-1 text-sm text-gray-900" x-text="humanSize(metadata.fullsize)"></dd>
             </div>
-            <div>
-                <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.current-downloads')</dt>
-                <dd class="mt-1 text-sm text-gray-900" x-text="metadata.downloads"></dd>
-            </div>
-            <div>
-                <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.max-downloads')</dt>
-                <dd class="mt-1 text-sm text-gray-900" x-text="metadata.max_downloads > 0 ? metadata.max_downloads : '∞'"></dd>
-            </div>
-            <div class="sm:col-span-2" x-show="metadata.description">
-                <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.upload-description')</dt>
-                <dd class="prose prose-sm mt-1 max-w-none text-gray-700" x-html="metadata.description_html"></dd>
+            <div x-show="metadata.max_downloads > 0">
+                <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">@lang('app.downloads-remaining')</dt>
+                <dd class="mt-1 text-sm text-gray-900" x-text="downloadsRemaining"></dd>
             </div>
         </dl>
 
         <h3 class="mb-2 text-sm font-semibold text-gray-900" x-show="downloadsUnlocked">@lang('app.files-list')</h3>
 
-        <ul class="max-h-48 divide-y divide-gray-100 overflow-y-auto rounded-lg ring-1 ring-gray-950/5" x-show="Object.keys(metadata.files).length > 0">
+        <ul class="max-h-[28rem] divide-y divide-gray-100 overflow-y-auto rounded-lg ring-1 ring-gray-950/5" x-show="Object.keys(metadata.files).length > 0">
             <template x-for="f in metadata.files" :key="f.uuid">
                 <li class="flex items-center justify-between gap-3 px-4 py-2 text-sm even:bg-gray-50">
                     <div class="flex min-w-0 items-center gap-3">
@@ -118,5 +108,7 @@
                 </li>
             </template>
         </ul>
+
+        <p class="text-sm text-gray-500" x-show="downloadsUnlocked && Object.keys(metadata.files).length === 0" x-cloak>@lang('app.bundle-no-files')</p>
     </div>
 @endsection

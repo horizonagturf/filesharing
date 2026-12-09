@@ -100,4 +100,9 @@ return [
     'ok' => '확인',
     'add-files-first' => '계속하려면 파일을 하나 이상 추가하세요.',
     'wait-for-uploads' => '파일 업로드가 끝날 때까지 기다려 주세요.',
+    'copy' => '복사',
+    'copy-failed' => '자동으로 복사할 수 없습니다. 링크가 선택되어 있으니 Ctrl+C를 눌러 복사하세요.',
+    'delete-file-named' => ':name 삭제',
+    'downloads-remaining' => '남은 다운로드',
+    'bundle-no-files' => '이 번들에는 파일이 없습니다.',
 ];

@@ -68,6 +68,11 @@ class UploadController extends Controller
     {
         $this->approvalService->assertEditable($bundle);
 
+        // The bundle JSON exposes expiry as an integer; accept it back unchanged.
+        if (is_int($request->input('expiry'))) {
+            $request->merge(['expiry' => (string) $request->input('expiry')]);
+        }
+
         $request->validate([
             'expiry' => ['sometimes', 'required', 'string', Rule::in(Upload::allowedExpiryValues())],
             'title' => 'nullable|string|max:'.self::MAX_TITLE_LENGTH,

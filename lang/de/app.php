@@ -100,4 +100,9 @@ return [
     'ok' => 'OK',
     'add-files-first' => 'Fügen Sie mindestens eine Datei hinzu, um fortzufahren.',
     'wait-for-uploads' => 'Bitte warten Sie, bis Ihre Dateien hochgeladen sind.',
+    'copy' => 'Kopieren',
+    'copy-failed' => 'Automatisches Kopieren nicht möglich. Der Link ist markiert: Drücken Sie Strg+C zum Kopieren.',
+    'delete-file-named' => ':name löschen',
+    'downloads-remaining' => 'Verbleibende Downloads',
+    'bundle-no-files' => 'Dieses Paket enthält keine Dateien.',
 ];
