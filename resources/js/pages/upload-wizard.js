@@ -124,7 +124,6 @@ export function registerUploadWizard() {
                 url: BASE_URL + '/upload/' + this.bundle.slug,
                 method: 'POST',
                 data: {
-                    // BundleResource sends expiry as a number, the API expects a string.
                     expiry: this.bundle.expiry == null ? '' : String(this.bundle.expiry),
                     title: this.bundle.title,
                     description: this.easymde ? this.easymde.value() : (this.bundle.description ?? ''),

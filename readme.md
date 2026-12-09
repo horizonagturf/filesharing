@@ -166,6 +166,8 @@ See also [Configuration](#configuration) for locale, timezone, and other app set
 
 Production frontend assets (`public/build/`) are committed to the repository, so standalone deploys do **not** require Node.js or `npm run build` on the server.
 
+To skip Composer on the server too, deploy a prebuilt [release package](#release-package) instead of a git checkout, and leave out the `composer install` step below.
+
 Run these steps in order on the application server:
 
 ```bash
@@ -339,41 +341,46 @@ For production organizational deployment, follow [Enterprise deployment](#enterp
 
 ### Docker
 
-You may install FileSharing via Docker.
-See [https://hub.docker.com/r/axeloz/filesharing](https://hub.docker.com/r/axeloz/filesharing)
+The repository includes a `Dockerfile` that builds a self-contained image (Apache + PHP 8.3, with production Composer dependencies and compiled frontend assets). No image is published to a registry, so build it from a checkout of this repository:
 
+```bash
+docker build -t filesharing:latest .
 ```
+
+Then run it:
+
+```bash
 docker run -d \
--p 8080:80 \
--v <local_path>:/app/storage/content \
---name filesharing \
--e APP_NAME="FileSharing" \
--e APP_URL="<your_url>" \
--e APP_KEY="<your_generated_key>" \
--e ASSET_URL="<your_asset_url>" \
--e UPLOAD_MAX_FILESIZE="1G" \
--e APP_TIMEZONE="Europe/Paris" \
--e UPLOAD_PREVENT_DUPLICATES=true \
--e HASH_MAX_FILESIZE="1G" \
--e UPLOAD_MAX_FILES=100 \
--e LIMIT_DOWNLOAD_RATE="100K" \
-axeloz/filesharing:latest
+  -p 8080:80 \
+  -v <local_path>:/app/storage/content \
+  --name filesharing \
+  -e APP_NAME="FileSharing" \
+  -e APP_URL="<your_url>" \
+  -e APP_KEY="<your_generated_key>" \
+  -e APP_TIMEZONE="<your_timezone>" \
+  -e UPLOAD_MAX_FILESIZE="1G" \
+  -e UPLOAD_PREVENT_DUPLICATES=true \
+  -e HASH_MAX_FILESIZE="1G" \
+  -e UPLOAD_MAX_FILES=100 \
+  -e LIMIT_DOWNLOAD_RATE="100K" \
+  filesharing:latest
 ```
 
-- use the `-v` option to bind your local storage to the docker instance (persisting data)
-- adapt the `-p` option to listen to the port you need
-- you may pass env variables with the `-e` option
+- use the `-v` option to bind your local storage to the container (persisting uploaded files)
+- adapt the `-p` option to listen on the port you need
+- pass environment variables with the `-e` option (or `--env-file`)
 - `APP_KEY` is required at container startup (generate with `php artisan key:generate --show`)
-- the Docker image runs the Laravel scheduler internally via cron
-- you can use a reverse proxy for SSL termination (example: nginx)
+- the image runs the Laravel scheduler and a queue worker internally via cron
+- use a reverse proxy for TLS termination (example: nginx, below)
+- to upgrade, pull the latest code, rebuild the image, and recreate the container
 
-For enterprise features (SSO, MySQL, mail, queue), also pass `DB_*`, `AZURE_*`, and `MAIL_*` variables and run migrations inside the container. See [Enterprise deployment](#enterprise-deployment).
+For enterprise features (SSO, MySQL, mail, queue), also pass `DB_*`, `AZURE_*`, and `MAIL_*` variables and run migrations inside the container (`docker exec filesharing php artisan migrate --force`). See [Enterprise deployment](#enterprise-deployment).
 
-Simple config for Nginx:
+Simple config for nginx:
 
 ```
 server {
-	server_name filesharing.box.webinno.fr;
+	server_name files.yourcompany.com;
 	charset utf-8;
 
 	location / {
@@ -391,14 +398,16 @@ server {
 }
 ```
 
-You can also use in docker compose with the following template:
+With Docker Compose, put this `compose.yaml` in the repository root and run `docker compose up -d --build`:
 
 ```yaml
 services:
   app:
-    image: axeloz/filesharing:latest
+    build: .
+    image: filesharing:latest
     environment:
       APP_KEY: "<your_generated_key>"
+      APP_URL: "<your_url>"
       UPLOAD_MAX_FILESIZE: "1G"
       UPLOAD_MAX_FILES: "100"
       UPLOAD_LIMIT_IPS: "127.0.0.1"
@@ -433,6 +442,32 @@ volumes:
 - (optional) purge expired bundles manually: `php artisan fs:bundle:purge`
 
 Use your browser to navigate to your domain name and sign in.
+
+### Release package
+
+A release package is a ready-to-run copy of the app with production Composer dependencies (`vendor/`) and compiled frontend assets (`public/build/`) already included. The server only needs PHP 8.3 and its extensions, with no Composer, Node.js or git. Use it with any deployment method: copy a folder, unpack an archive, rsync, or a deployment tool.
+
+**Getting a package**
+
+- **From GitHub:** publishing a release runs the *Build release package* workflow (`.github/workflows/dist.yml`), which attaches `filesharing-<version>.tar.gz`, `.zip` and `.sha256` checksums to the release. You can also run it manually from the Actions tab and download the workflow artifact.
+- **Locally** (Linux, macOS or WSL, with PHP and Composer installed):
+  ```bash
+  scripts/build-dist.sh
+  ```
+  This writes `dist/filesharing-<version>/` and `dist/filesharing-<version>.tar.gz`. Options: `--zip` adds a zip archive (handy for Windows/IIS hosts), `--no-archive` writes the folder only, `--build-frontend` runs `npm ci && npm run build` first, `--version NAME` overrides the name, `--output DIR` changes the output folder, and `--allow-dirty` builds even with uncommitted changes. Run `scripts/build-dist.sh --help` for details.
+
+Build on the same PHP minor version as the server (8.3), because Composer resolves dependencies for the PHP that runs it. `BUILD_INFO` in the package records the version, commit and build PHP version.
+
+**What's excluded:** `.env`, `storage/content/`, logs, caches, `node_modules/`, tests, CI files and frontend sources. Unpacking a package never overwrites your configuration or uploaded files.
+
+**First install:** unpack the package, point the web server at its `public/` folder, then follow [First-time server setup](#first-time-server-setup) without the `composer install` step.
+
+**Upgrades:** two common patterns:
+
+- *Side-by-side releases (recommended):* unpack each version into its own folder, e.g. `/var/www/filesharing/releases/2.13.2`. Keep `.env` and `storage/` in a shared folder and symlink them into each release. Then run `php artisan storage:link` and `php artisan migrate --force` from the new release, and switch a `current` symlink (the web server's document root is `current/public`). To roll back, point `current` at the previous release.
+- *In place:* put the site in maintenance mode (`php artisan down`), then copy the new package over the install, excluding `.env` and `storage/`, e.g. `rsync -a --delete --exclude=.env --exclude=/storage/ --exclude=/public/storage filesharing-<version>/ /var/www/filesharing/`. Then run `php artisan migrate --force` and `php artisan up`.
+
+With either pattern, run `php artisan optimize` after an upgrade if you use config/route/view caching, and restart the queue worker (`php artisan queue:restart`).
 
 ## Configuration
 
