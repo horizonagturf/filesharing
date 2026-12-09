@@ -115,7 +115,6 @@ Also ensure `APP_URL` matches the URL users visit and leave `UPLOAD_LIMIT_IPS` e
 | `INVITATION_REQUIRE_OTP` | `true` | Enforce OTP for invitation bundles; only groups with "Allow invitation without OTP" can turn it off |
 | `INVITATION_OTP_DEFAULT` | `true` | When OTP is not enforced, whether it starts ticked for new bundles |
 | `INVITATION_LINK_DAYS` | `30` | Invitation link validity |
-| `BRANDING_SHOW_CREDIT` | `true` | Footer credit; overridable in admin Branding settings |
 
 #### Security and operations
 
