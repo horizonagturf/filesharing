@@ -68,7 +68,7 @@ class UploadController extends Controller
     {
         $this->approvalService->assertEditable($bundle);
 
-        // The bundle resource exposes expiry as an integer, so clients may echo it back as a number.
+        // Accept numeric expiries from clients (e.g. pages loaded before BundleResource returned strings).
         if (is_int($request->input('expiry'))) {
             $request->merge(['expiry' => (string) $request->input('expiry')]);
         }
