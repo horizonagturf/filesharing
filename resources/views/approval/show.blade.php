@@ -16,19 +16,20 @@
 
 @section('content')
     <div x-data="review">
-        <template x-if="modal.show">
-            <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-                <div class="fixed inset-0 bg-gray-500/75" x-on:click="modal.show = false"></div>
-                <div class="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl ring-1 ring-gray-950/5">
-                    <h3 class="text-base font-semibold text-gray-900">@lang('app.confirmation')</h3>
-                    <p class="mt-2 text-sm text-gray-600" x-text="modal.text"></p>
-                    <div class="mt-6 flex justify-end gap-3">
-                        <x-ui.button variant="secondary" size="sm" x-on:click="modal.show = false">@lang('app.cancel')</x-ui.button>
-                        <x-ui.button variant="primary" size="sm" x-on:click="confirmModal()" ::disabled="loading">@lang('app.confirm')</x-ui.button>
-                    </div>
+        <x-ui.modal show="modal.show" on-close="modal.show = false" :title="__('app.confirmation')">
+            <x-slot:icon>
+                <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
+                    <x-ui.icon name="exclamation-triangle" class="h-6 w-6 text-amber-600" />
                 </div>
-            </div>
-        </template>
+            </x-slot:icon>
+
+            <span x-text="modal.text"></span>
+
+            <x-slot:footer>
+                <x-ui.button variant="secondary" size="sm" x-on:click="modal.show = false">@lang('app.cancel')</x-ui.button>
+                <x-ui.button variant="primary" size="sm" x-on:click="confirmModal()" busy="loading">@lang('app.confirm')</x-ui.button>
+            </x-slot:footer>
+        </x-ui.modal>
 
         <x-ui.page-header
             :title="$approvalRequest->bundle->title ?? __('approval.untitled-bundle')"
@@ -59,7 +60,7 @@
                                     <span class="truncate text-gray-900">{{ $file->original }}</span>
                                 </div>
                                 <div class="ml-4 flex shrink-0 items-center gap-3">
-                                    <span class="text-gray-500">{{ number_format($file->filesize / 1000000, 1) }} MB</span>
+                                    <span class="text-gray-500">{{ \App\Helpers\Upload::formatBytes($file->filesize) }}</span>
                                     <a
                                         href="{{ route('approval.file.download', ['approvalRequest' => $approvalRequest, 'file' => $file]) }}"
                                         class="font-medium text-primary hover:underline"
@@ -102,10 +103,10 @@
 
                 <div class="rounded-lg bg-gray-50 p-4 ring-1 ring-gray-950/5">
                     <div class="flex flex-col gap-2">
-                        <x-ui.button variant="success" x-on:click="approve()" ::disabled="loading" class="w-full justify-center">
+                        <x-ui.button variant="primary" x-on:click="approve()" busy="loading" class="w-full justify-center">
                             @lang('approval.approve')
                         </x-ui.button>
-                        <x-ui.button variant="danger" x-on:click="denyForm = !denyForm" class="w-full justify-center">
+                        <x-ui.button variant="danger" x-on:click="toggleDenyForm()" disabled-when="loading" class="w-full justify-center" x-bind:aria-expanded="denyForm" aria-controls="deny-form">
                             @lang('approval.deny')
                         </x-ui.button>
                         <x-ui.button variant="ghost" href="{{ route('approval.index') }}" class="w-full justify-center" icon="arrow-left" icon-position="left">
@@ -114,7 +115,7 @@
                     </div>
                 </div>
 
-                <div x-show="denyForm" x-cloak class="space-y-3">
+                <div id="deny-form" x-show="denyForm" x-cloak class="space-y-3">
                     <x-ui.textarea
                         id="deny-reason"
                         rows="3"
@@ -123,8 +124,8 @@
                         x-model="reason"
                         :placeholder="__('approval.deny-reason-placeholder')"
                     />
-                    <x-ui.button variant="danger" x-on:click="submitDeny()" ::disabled="loading" class="w-full justify-center">
-                        @lang('approval.deny')
+                    <x-ui.button variant="danger" x-on:click="submitDeny()" busy="loading" class="w-full justify-center">
+                        @lang('approval.send-denial')
                     </x-ui.button>
                 </div>
             </div>

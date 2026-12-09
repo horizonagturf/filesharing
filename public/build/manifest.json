@@ -1,7 +1,15 @@
 {
-  "_dayjs-config-B-rULQ5f.js": {
-    "file": "assets/dayjs-config-B-rULQ5f.js",
+  "_dayjs-config-CoU9dbg5.js": {
+    "file": "assets/dayjs-config-CoU9dbg5.js",
     "name": "dayjs-config"
+  },
+  "node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2": {
+    "file": "assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+    "src": "node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2": {
+    "file": "assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+    "src": "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
   },
   "node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.woff2": {
     "file": "assets/fa-brands-400-BK5CuonO.woff2",
@@ -20,7 +28,7 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-86iZbOLY.css",
+    "file": "assets/app-Bn5Sljjm.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -29,21 +37,21 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BvO_9DV-.js",
+    "file": "assets/app-Chd1tHQU.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_dayjs-config-B-rULQ5f.js"
+      "_dayjs-config-CoU9dbg5.js"
     ]
   },
   "resources/js/upload.js": {
-    "file": "assets/upload-Dv87XRRg.js",
+    "file": "assets/upload-DJDqk-Bd.js",
     "name": "upload",
     "src": "resources/js/upload.js",
     "isEntry": true,
     "imports": [
-      "_dayjs-config-B-rULQ5f.js"
+      "_dayjs-config-CoU9dbg5.js"
     ],
     "css": [
       "assets/upload-DIpg9LUt.css"

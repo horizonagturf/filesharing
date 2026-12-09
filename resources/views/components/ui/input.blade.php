@@ -3,6 +3,8 @@
     'required' => false,
     'error' => null,
     'hint' => null,
+    // Extra classes for the <input> itself ("class" goes on the wrapper).
+    'inputClass' => '',
 ])
 
 <div {{ $attributes->only('class')->merge(['class' => 'space-y-1']) }}>
@@ -19,7 +21,7 @@
         <p class="text-xs text-gray-500">{{ $hint }}</p>
     @endif
 
-    <input {{ $attributes->merge(['class' => 'fi-input' . ($error ? ' fi-input-error' : '')]) }} />
+    <input {{ $attributes->except('class')->merge(['class' => trim('fi-input' . ($error ? ' fi-input-error' : '') . ' ' . $inputClass)]) }} />
 
     @if ($error)
         <p class="text-xs text-red-600" role="alert">{{ $error }}</p>

@@ -29,6 +29,10 @@
         dictFileTooBig: @js(__('app.file-too-big')),
         dictDefaultMessage: @js(__('app.dropzone-text')),
         dictResponseError: @js(__('app.server-answered')),
+        fieldRequired: @js(__('app.field-required')),
+        invalidMaxDownloads: @js(__('app.invalid-max-downloads')),
+        deleteFileLabel: @js(__('app.delete-file-named')),
+        unexpectedError: @js(__('app.unexpected-error')),
         steps: [
             { title: @js(__('app.upload-settings')) },
             { title: @js(__('app.upload-files-title')) },

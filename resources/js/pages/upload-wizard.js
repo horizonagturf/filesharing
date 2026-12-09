@@ -10,12 +10,16 @@ export function registerUploadWizard() {
         completed: false,
         step: 0,
         maxFiles: config.maxFiles ?? 0,
+        // false | 'copied' | 'failed'
         copynotify: {
             preview: false,
             direct_download: false,
         },
+        copyTimers: {},
+        busy: false,
         modal: {
             show: false,
+            type: 'confirm',
             text: '',
             callback: null,
         },
@@ -110,9 +114,11 @@ export function registerUploadWizard() {
         },
 
         uploadStep() {
-            if (! this.validateSettingsStep()) {
+            if (this.busy || ! this.validateSettingsStep()) {
                 return false;
             }
+
+            this.busy = true;
 
             axios({
                 url: BASE_URL + '/upload/' + this.bundle.slug,
@@ -136,65 +142,98 @@ export function registerUploadWizard() {
                 })
                 .catch((error) => {
                     this.handleRequestError(error);
+                })
+                .finally(() => {
+                    this.busy = false;
                 });
         },
 
-        handleRequestError(error, fallbackMessage = 'Request failed') {
+        handleRequestError(error, fallbackMessage = config.unexpectedError ?? 'Request failed') {
             if (window.isAuthFailure?.(error)) {
                 return;
             }
 
+            const status = error.response?.status;
             const message = error.response?.data?.message
-                ?? config.dictResponseError?.replace('{{statusCode}}', error.response?.status ?? '')
+                ?? (status ? config.dictResponseError?.replace('{{statusCode}}', status) : null)
                 ?? fallbackMessage;
 
-            this.showModal(message, () => {});
+            this.showError(message);
         },
 
         validateSettingsStep() {
-            let valid = true;
-            const fields = ['upload-title', 'upload-expiry', 'upload-max-downloads'];
-
-            fields.forEach((id) => {
-                document.getElementById(id)?.setCustomValidity('');
-            });
-            document.getElementById('upload-recipients')?.setCustomValidity('');
-
-            if (this.otpIsRequired()) {
-                const emails = this.parseRecipients(this.bundle.recipients_text || '');
-                if (emails.length === 0) {
-                    document.getElementById('upload-recipients')?.setCustomValidity('Field is required');
-                    valid = false;
-                }
-            }
+            const required = config.fieldRequired ?? 'This field is required';
+            // Field ids in page order, so the first problem is the one the user is shown.
+            const ids = ['upload-title', 'upload-expiry', 'upload-max-downloads', 'upload-recipients'];
+            const problems = {};
 
             if (! this.bundle.title) {
-                document.getElementById('upload-title')?.setCustomValidity('Field is required');
-                valid = false;
+                problems['upload-title'] = required;
             }
 
             if (this.bundle.expiry == null || this.bundle.expiry === '') {
-                document.getElementById('upload-expiry')?.setCustomValidity('Field is required');
-                valid = false;
+                problems['upload-expiry'] = required;
             }
 
             const maxDownloads = Number(this.bundle.max_downloads);
             if (Number.isNaN(maxDownloads) || maxDownloads < 0 || maxDownloads > 999) {
-                document.getElementById('upload-max-downloads')?.setCustomValidity('Invalid number of max downloads');
-                valid = false;
+                problems['upload-max-downloads'] = config.invalidMaxDownloads ?? 'Invalid number of downloads';
             }
 
-            if (! valid) {
-                [...fields, 'upload-recipients'].forEach((id) => {
-                    document.getElementById(id)?.reportValidity();
-                });
+            if (this.otpIsRequired() && this.parseRecipients(this.bundle.recipients_text || '').length === 0) {
+                problems['upload-recipients'] = required;
             }
 
-            return valid;
+            ids.forEach((id) => {
+                document.getElementById(id)?.setCustomValidity(problems[id] ?? '');
+            });
+
+            const firstInvalid = ids.find((id) => problems[id]);
+            if (firstInvalid) {
+                document.getElementById(firstInvalid)?.reportValidity();
+
+                return false;
+            }
+
+            return true;
+        },
+
+        totalUploadedSize() {
+            return Object.values(this.bundle?.files ?? {})
+                .filter((file) => file.status === true)
+                .reduce((sum, file) => sum + (Number(file.filesize) || 0), 0);
+        },
+
+        // Random password from an alphabet without look-alike characters (0/O, 1/l/I).
+        generatePassword() {
+            const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+            const length = 16;
+            const limit = 256 - (256 % alphabet.length);
+            let result = '';
+
+            while (result.length < length) {
+                const bytes = crypto.getRandomValues(new Uint8Array(length));
+                for (const byte of bytes) {
+                    // Rejection sampling keeps every character equally likely.
+                    if (byte < limit && result.length < length) {
+                        result += alphabet[byte % alphabet.length];
+                    }
+                }
+            }
+
+            this.bundle.password = result;
+        },
+
+        hasUploadsInProgress() {
+            return Object.values(this.bundle?.files ?? {}).some((file) => file.status === 'uploading');
+        },
+
+        canComplete() {
+            return this.countFilesOnServer() > 0 && ! this.hasUploadsInProgress();
         },
 
         completeStep() {
-            if (Object.keys(this.bundle.files).length === 0) {
+            if (this.busy || ! this.canComplete()) {
                 return false;
             }
 
@@ -203,6 +242,8 @@ export function registerUploadWizard() {
                 : config.confirmCompleteDirect;
 
             this.showModal(confirmText, () => {
+                this.busy = true;
+
                 axios({
                     url: BASE_URL + '/upload/' + this.bundle.slug + '/complete',
                     method: 'POST',
@@ -216,6 +257,9 @@ export function registerUploadWizard() {
                     })
                     .catch((error) => {
                         this.handleRequestError(error);
+                    })
+                    .finally(() => {
+                        this.busy = false;
                     });
             });
         },
@@ -404,6 +448,8 @@ export function registerUploadWizard() {
 
         deleteBundle() {
             this.showModal(config.confirmDeleteBundle, () => {
+                this.busy = true;
+
                 axios({
                     url: BASE_URL + '/upload/' + this.bundle.slug + '/delete',
                     method: 'DELETE',
@@ -416,6 +462,7 @@ export function registerUploadWizard() {
                     })
                     .catch((error) => {
                         this.handleRequestError(error);
+                        this.busy = false;
                     });
             });
         },
@@ -454,35 +501,80 @@ export function registerUploadWizard() {
             });
         },
 
+        // Ask the user to confirm an action; callback runs only on "Confirm".
         showModal(text, callback) {
+            this.openModal('confirm', text, callback);
+        },
+
+        // Report a failure; the user can only acknowledge it.
+        showError(text) {
+            this.openModal('error', text, null);
+        },
+
+        // Report a success or other notice; the user can only acknowledge it.
+        showInfo(text) {
+            this.openModal('info', text, null);
+        },
+
+        openModal(type, text, callback) {
+            this.modal.type = type;
             this.modal.text = text;
             this.modal.callback = callback;
             this.modal.show = true;
         },
 
-        confirmModal() {
+        closeModal() {
             this.modal.show = false;
-            if (this.modal.callback) {
-                this.modal.callback();
+            this.modal.callback = null;
+        },
+
+        confirmModal() {
+            const callback = this.modal.callback;
+            this.closeModal();
+            if (callback) {
+                callback();
             }
         },
 
         selectCopy(el) {
-            el.select();
+            this.copyLink(el.id === 'copy-preview' ? 'preview' : 'direct_download');
+        },
 
-            if (! navigator.clipboard) {
+        copyLink(key) {
+            const el = document.getElementById(key === 'preview' ? 'copy-preview' : 'copy-direct-download');
+            if (! el) {
                 return;
             }
 
-            navigator.clipboard.writeText(el.value).then(() => {
-                const key = el.id === 'copy-preview' ? 'preview' : 'direct_download';
-                if (this.copynotify[key] === false) {
-                    this.copynotify[key] = true;
-                    setTimeout(() => {
-                        this.copynotify[key] = false;
-                    }, 2000);
+            el.select();
+            el.setSelectionRange(0, el.value.length);
+
+            const finish = (ok) => {
+                this.copynotify[key] = ok ? 'copied' : 'failed';
+                clearTimeout(this.copyTimers[key]);
+                this.copyTimers[key] = setTimeout(() => {
+                    this.copynotify[key] = false;
+                }, ok ? 2000 : 8000);
+            };
+
+            // execCommand works on plain-HTTP origins where the async clipboard API is unavailable.
+            const legacyCopy = () => {
+                try {
+                    return document.execCommand('copy');
+                } catch {
+                    return false;
                 }
-            });
+            };
+
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(el.value).then(() => finish(true), () => finish(legacyCopy()));
+            } else {
+                finish(legacyCopy());
+            }
+        },
+
+        deleteLabel(file) {
+            return (config.deleteFileLabel ?? 'Delete :name').replace(':name', file?.original ?? '');
         },
 
         parseExpiresAt(expiresAt) {
@@ -519,7 +611,7 @@ export function registerUploadWizard() {
                 },
             })
                 .then(() => {
-                    this.showModal(config.invitationResent, () => {});
+                    this.showInfo(config.invitationResent);
                 })
                 .catch((error) => {
                     this.handleRequestError(error);
@@ -537,15 +629,10 @@ export function registerUploadWizard() {
                 })
                     .then((response) => {
                         recipient.revoked_at = response.data.revoked_at ?? new Date().toISOString();
-                        this.showModal(config.invitationRevoked, () => {});
+                        this.showInfo(config.invitationRevoked);
                     })
                     .catch((error) => {
-                        if (window.isAuthFailure?.(error)) {
-                            return;
-                        }
-
-                        const message = error.response?.data?.message ?? 'Request failed';
-                        this.showModal(message, () => {});
+                        this.handleRequestError(error);
                     });
             });
         },

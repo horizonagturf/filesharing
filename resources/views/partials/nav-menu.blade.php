@@ -11,7 +11,12 @@
     }
 @endphp
 
-<div class="relative shrink-0 flex items-center gap-2" x-data="{ open: false }" x-on:click.outside="open = false">
+<div
+    class="relative shrink-0 flex items-center gap-2"
+    x-data="{ open: false }"
+    x-on:click.outside="open = false"
+    x-on:keydown.escape="if (open) { open = false; $refs.trigger?.focus(); }"
+>
     <a
         href="{{ route('help.index') }}"
         class="hidden text-sm font-medium text-gray-600 hover:text-primary sm:inline-flex"
@@ -28,10 +33,11 @@
     @auth
         <button
             type="button"
+            x-ref="trigger"
+            aria-controls="user-menu"
             class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             x-on:click="open = !open"
             :aria-expanded="open"
-            aria-haspopup="true"
         >
             <span class="max-w-[120px] truncate">{{ auth()->user()->username }}</span>
             <x-ui.icon name="chevron-down" class="h-4 w-4 text-gray-400" />
@@ -41,13 +47,12 @@
             x-show="open"
             x-cloak
             x-transition
+            id="user-menu"
             class="absolute right-0 top-full z-50 mt-2 min-w-[200px] rounded-lg bg-white py-1 shadow-lg ring-1 ring-gray-950/5"
-            role="menu"
         >
             <a
                 href="{{ route('homepage') }}"
                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 {{ request()->routeIs('homepage') ? 'bg-gray-50 font-medium text-primary' : '' }}"
-                role="menuitem"
             >
                 @lang('app.nav-home')
             </a>
@@ -55,7 +60,6 @@
             <a
                 href="{{ route('help.index') }}"
                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 {{ request()->routeIs('help.*') ? 'bg-gray-50 font-medium text-primary' : '' }}"
-                role="menuitem"
             >
                 @lang('app.nav-help')
             </a>
@@ -63,7 +67,6 @@
             <a
                 href="{{ route('account') }}"
                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 {{ request()->routeIs('account') ? 'bg-gray-50 font-medium text-primary' : '' }}"
-                role="menuitem"
             >
                 @lang('app.nav-account')
             </a>
@@ -72,7 +75,6 @@
                 <a
                     href="{{ route('approval.index') }}"
                     class="flex items-center justify-between gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 {{ request()->routeIs('approval.*') ? 'bg-gray-50 font-medium text-primary' : '' }}"
-                    role="menuitem"
                 >
                     <span>@lang('approval.reviewer-nav')</span>
                     @if ($pendingApprovalCount > 0)
@@ -85,7 +87,6 @@
                 <a
                     href="{{ url('/admin') }}"
                     class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                    role="menuitem"
                 >
                     @lang('app.nav-admin')
                 </a>
@@ -96,7 +97,6 @@
             <a
                 href="{{ route('logout') }}"
                 class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                role="menuitem"
             >
                 @lang('app.logout')
             </a>
