@@ -24,7 +24,7 @@
                     <p class="mt-2 text-sm text-gray-600" x-text="modal.text"></p>
                     <div class="mt-6 flex justify-end gap-3">
                         <x-ui.button variant="secondary" size="sm" x-on:click="modal.show = false">@lang('app.cancel')</x-ui.button>
-                        <x-ui.button variant="primary" size="sm" x-on:click="confirmModal()" ::disabled="loading">@lang('app.confirm')</x-ui.button>
+                        <x-ui.button variant="primary" size="sm" x-on:click="confirmModal()" busy="loading">@lang('app.confirm')</x-ui.button>
                     </div>
                 </div>
             </div>
@@ -102,10 +102,10 @@
 
                 <div class="rounded-lg bg-gray-50 p-4 ring-1 ring-gray-950/5">
                     <div class="flex flex-col gap-2">
-                        <x-ui.button variant="success" x-on:click="approve()" ::disabled="loading" class="w-full justify-center">
+                        <x-ui.button variant="success" x-on:click="approve()" busy="loading" class="w-full justify-center">
                             @lang('approval.approve')
                         </x-ui.button>
-                        <x-ui.button variant="danger" x-on:click="denyForm = !denyForm" class="w-full justify-center">
+                        <x-ui.button variant="danger" x-on:click="denyForm = !denyForm" disabled-when="loading" class="w-full justify-center">
                             @lang('approval.deny')
                         </x-ui.button>
                         <x-ui.button variant="ghost" href="{{ route('approval.index') }}" class="w-full justify-center" icon="arrow-left" icon-position="left">
@@ -123,7 +123,7 @@
                         x-model="reason"
                         :placeholder="__('approval.deny-reason-placeholder')"
                     />
-                    <x-ui.button variant="danger" x-on:click="submitDeny()" ::disabled="loading" class="w-full justify-center">
+                    <x-ui.button variant="danger" x-on:click="submitDeny()" busy="loading" class="w-full justify-center">
                         @lang('approval.deny')
                     </x-ui.button>
                 </div>

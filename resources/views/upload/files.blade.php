@@ -68,12 +68,25 @@
         </div>
     </div>
 
-    <div class="mt-8 flex justify-between gap-4">
-        <x-ui.button variant="secondary" icon="chevron-left" icon-position="left" x-on:click="back()">
+    <div class="mt-8 flex items-start justify-between gap-4">
+        <x-ui.button variant="secondary" icon="chevron-left" icon-position="left" disabled-when="busy" x-on:click="back()">
             @lang('app.back')
         </x-ui.button>
-        <x-ui.button variant="primary" icon="chevron-right" x-on:click="completeStep()">
-            @lang('app.complete-upload')
-        </x-ui.button>
+        <div class="flex flex-col items-end gap-1">
+            <x-ui.button
+                variant="primary"
+                icon="chevron-right"
+                busy="busy"
+                disabled-when="! canComplete()"
+                aria-describedby="complete-upload-hint"
+                x-on:click="completeStep()"
+            >
+                @lang('app.complete-upload')
+            </x-ui.button>
+            <p id="complete-upload-hint" class="text-right text-xs text-gray-500" aria-live="polite">
+                <span x-show="hasUploadsInProgress()" x-cloak>@lang('app.wait-for-uploads')</span>
+                <span x-show="! hasUploadsInProgress() && countFilesOnServer() === 0" x-cloak>@lang('app.add-files-first')</span>
+            </p>
+        </div>
     </div>
 </div>

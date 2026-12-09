@@ -1,3 +1,5 @@
+import { humanSize } from '../lib/format.js';
+
 export function registerUploadWizard() {
     const config = window.__uploadConfig ?? {};
 
@@ -12,8 +14,10 @@ export function registerUploadWizard() {
             preview: false,
             direct_download: false,
         },
+        busy: false,
         modal: {
             show: false,
+            type: 'confirm',
             text: '',
             callback: null,
         },
@@ -108,9 +112,11 @@ export function registerUploadWizard() {
         },
 
         uploadStep() {
-            if (! this.validateSettingsStep()) {
+            if (this.busy || ! this.validateSettingsStep()) {
                 return false;
             }
+
+            this.busy = true;
 
             axios({
                 url: BASE_URL + '/upload/' + this.bundle.slug,
@@ -134,19 +140,23 @@ export function registerUploadWizard() {
                 })
                 .catch((error) => {
                     this.handleRequestError(error);
+                })
+                .finally(() => {
+                    this.busy = false;
                 });
         },
 
-        handleRequestError(error, fallbackMessage = 'Request failed') {
+        handleRequestError(error, fallbackMessage = config.unexpectedError ?? 'Request failed') {
             if (window.isAuthFailure?.(error)) {
                 return;
             }
 
+            const status = error.response?.status;
             const message = error.response?.data?.message
-                ?? config.dictResponseError?.replace('{{statusCode}}', error.response?.status ?? '')
+                ?? (status ? config.dictResponseError?.replace('{{statusCode}}', status) : null)
                 ?? fallbackMessage;
 
-            this.showModal(message, () => {});
+            this.showError(message);
         },
 
         validateSettingsStep() {
@@ -191,8 +201,16 @@ export function registerUploadWizard() {
             return valid;
         },
 
+        hasUploadsInProgress() {
+            return Object.values(this.bundle?.files ?? {}).some((file) => file.status === 'uploading');
+        },
+
+        canComplete() {
+            return this.countFilesOnServer() > 0 && ! this.hasUploadsInProgress();
+        },
+
         completeStep() {
-            if (Object.keys(this.bundle.files).length === 0) {
+            if (this.busy || ! this.canComplete()) {
                 return false;
             }
 
@@ -201,6 +219,8 @@ export function registerUploadWizard() {
                 : config.confirmCompleteDirect;
 
             this.showModal(confirmText, () => {
+                this.busy = true;
+
                 axios({
                     url: BASE_URL + '/upload/' + this.bundle.slug + '/complete',
                     method: 'POST',
@@ -214,6 +234,9 @@ export function registerUploadWizard() {
                     })
                     .catch((error) => {
                         this.handleRequestError(error);
+                    })
+                    .finally(() => {
+                        this.busy = false;
                     });
             });
         },
@@ -402,6 +425,8 @@ export function registerUploadWizard() {
 
         deleteBundle() {
             this.showModal(config.confirmDeleteBundle, () => {
+                this.busy = true;
+
                 axios({
                     url: BASE_URL + '/upload/' + this.bundle.slug + '/delete',
                     method: 'DELETE',
@@ -414,6 +439,7 @@ export function registerUploadWizard() {
                     })
                     .catch((error) => {
                         this.handleRequestError(error);
+                        this.busy = false;
                     });
             });
         },
@@ -441,17 +467,7 @@ export function registerUploadWizard() {
         },
 
         humanSize(val) {
-            if (val >= 100000000) {
-                return (val / 1000000000).toFixed(1) + ' Go';
-            }
-            if (val >= 1000000) {
-                return (val / 1000000).toFixed(1) + ' Mo';
-            }
-            if (val >= 1000) {
-                return (val / 1000).toFixed(1) + ' Ko';
-            }
-
-            return val + ' o';
+            return humanSize(val);
         },
 
         uuid() {
@@ -462,16 +478,38 @@ export function registerUploadWizard() {
             });
         },
 
+        // Ask the user to confirm an action; callback runs only on "Confirm".
         showModal(text, callback) {
+            this.openModal('confirm', text, callback);
+        },
+
+        // Report a failure; the user can only acknowledge it.
+        showError(text) {
+            this.openModal('error', text, null);
+        },
+
+        // Report a success or other notice; the user can only acknowledge it.
+        showInfo(text) {
+            this.openModal('info', text, null);
+        },
+
+        openModal(type, text, callback) {
+            this.modal.type = type;
             this.modal.text = text;
             this.modal.callback = callback;
             this.modal.show = true;
         },
 
-        confirmModal() {
+        closeModal() {
             this.modal.show = false;
-            if (this.modal.callback) {
-                this.modal.callback();
+            this.modal.callback = null;
+        },
+
+        confirmModal() {
+            const callback = this.modal.callback;
+            this.closeModal();
+            if (callback) {
+                callback();
             }
         },
 
@@ -527,7 +565,7 @@ export function registerUploadWizard() {
                 },
             })
                 .then(() => {
-                    this.showModal(config.invitationResent, () => {});
+                    this.showInfo(config.invitationResent);
                 })
                 .catch((error) => {
                     this.handleRequestError(error);
@@ -545,15 +583,10 @@ export function registerUploadWizard() {
                 })
                     .then((response) => {
                         recipient.revoked_at = response.data.revoked_at ?? new Date().toISOString();
-                        this.showModal(config.invitationRevoked, () => {});
+                        this.showInfo(config.invitationRevoked);
                     })
                     .catch((error) => {
-                        if (window.isAuthFailure?.(error)) {
-                            return;
-                        }
-
-                        const message = error.response?.data?.message ?? 'Request failed';
-                        this.showModal(message, () => {});
+                        this.handleRequestError(error);
                     });
             });
         },

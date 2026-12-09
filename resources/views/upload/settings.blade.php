@@ -59,7 +59,7 @@
     </div>
 
     <div class="mt-8 flex justify-end">
-        <x-ui.button variant="primary" icon="chevron-right" x-on:click="uploadStep()">
+        <x-ui.button variant="primary" icon="chevron-right" busy="busy" x-on:click="uploadStep()">
             @lang('app.start-uploading')
         </x-ui.button>
     </div>

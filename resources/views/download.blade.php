@@ -48,7 +48,7 @@
                     @lang('app.unlock-downloads')
                 </x-ui.button>
             </form>
-            <p class="mt-2 text-sm text-danger-600" x-show="unlockError" x-text="unlockError"></p>
+            <p class="mt-2 text-sm text-red-600" x-show="unlockError" x-text="unlockError"></p>
         </div>
 
         <dl class="mb-6 grid gap-4 sm:grid-cols-2">

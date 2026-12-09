@@ -21,7 +21,7 @@
                     variant="primary"
                     icon="plus"
                     x-on:click="newBundle()"
-                    ::disabled="loading"
+                    busy="loading"
                 >
                     @lang('app.create-new-upload')
                 </x-ui.button>
@@ -35,7 +35,7 @@
                     :title="__('app.no-existing-bundle')"
                     :description="__('app.or-create')"
                 >
-                    <x-ui.button variant="primary" icon="plus" x-on:click="newBundle()" ::disabled="loading">
+                    <x-ui.button variant="primary" icon="plus" x-on:click="newBundle()" busy="loading">
                         @lang('app.create-new-upload')
                     </x-ui.button>
                 </x-ui.empty-state>

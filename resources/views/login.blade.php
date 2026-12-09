@@ -51,7 +51,7 @@
                         variant="primary"
                         icon="chevron-right"
                         x-on:click="loginUser()"
-                        ::disabled="loading"
+                        busy="loading"
                     >
                         @lang('app.do-login')
                     </x-ui.button>

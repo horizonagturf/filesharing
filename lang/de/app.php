@@ -95,4 +95,9 @@ return [
     'no' => 'Nein',
     'open-in-a-new-tab' => 'Open in a new tab',
     'copied' => 'Copied',
+    'error' => 'Fehler',
+    'information' => 'Erledigt',
+    'ok' => 'OK',
+    'add-files-first' => 'Fügen Sie mindestens eine Datei hinzu, um fortzufahren.',
+    'wait-for-uploads' => 'Bitte warten Sie, bis Ihre Dateien hochgeladen sind.',
 ];

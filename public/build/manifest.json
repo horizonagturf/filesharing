@@ -1,6 +1,6 @@
 {
-  "_dayjs-config-Cy_8dFvx.js": {
-    "file": "assets/dayjs-config-Cy_8dFvx.js",
+  "_dayjs-config-DyFvsOkx.js": {
+    "file": "assets/dayjs-config-DyFvsOkx.js",
     "name": "dayjs-config"
   },
   "node_modules/@fortawesome/fontawesome-free/webfonts/fa-brands-400.woff2": {
@@ -20,7 +20,7 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-B6Y6piey.css",
+    "file": "assets/app-B3adoXX7.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -29,21 +29,21 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CE15d061.js",
+    "file": "assets/app-BWAYXJjT.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_dayjs-config-Cy_8dFvx.js"
+      "_dayjs-config-DyFvsOkx.js"
     ]
   },
   "resources/js/upload.js": {
-    "file": "assets/upload-GkfTmjsY.js",
+    "file": "assets/upload-DvpUSUff.js",
     "name": "upload",
     "src": "resources/js/upload.js",
     "isEntry": true,
     "imports": [
-      "_dayjs-config-Cy_8dFvx.js"
+      "_dayjs-config-DyFvsOkx.js"
     ],
     "css": [
       "assets/upload-DIpg9LUt.css"

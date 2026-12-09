@@ -95,4 +95,9 @@ return [
     'no' => 'Non',
     'open-in-a-new-tab' => 'Open in a new tab',
     'copied' => 'Copied',
+    'error' => 'Erreur',
+    'information' => 'Terminé',
+    'ok' => 'OK',
+    'add-files-first' => 'Ajoutez au moins un fichier pour continuer.',
+    'wait-for-uploads' => 'Patientez jusqu\'à la fin du téléversement de vos fichiers.',
 ];

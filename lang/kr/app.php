@@ -95,4 +95,9 @@ return [
     'no' => '아니요',
     'open-in-a-new-tab' => 'Open in a new tab',
     'copied' => 'Copied',
+    'error' => '오류',
+    'information' => '완료',
+    'ok' => '확인',
+    'add-files-first' => '계속하려면 파일을 하나 이상 추가하세요.',
+    'wait-for-uploads' => '파일 업로드가 끝날 때까지 기다려 주세요.',
 ];

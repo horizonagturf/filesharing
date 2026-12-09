@@ -37,7 +37,7 @@
                             <x-ui.button
                                 variant="link"
                                 size="sm"
-                                class="!text-danger-600"
+                                class="!text-red-600"
                                 x-on:click="revokeInvitation(recipient)"
                                 x-show="recipient.invited_at && ! recipient.revoked_at"
                             >
@@ -80,7 +80,7 @@
 
                 <div class="mt-8 flex justify-end">
                     <template x-if="! isBundleExpired()">
-                        <x-ui.button variant="danger" icon="trash" x-on:click="deleteBundle()">
+                        <x-ui.button variant="danger" icon="trash" busy="busy" x-on:click="deleteBundle()">
                             @lang('app.delete-bundle')
                         </x-ui.button>
                     </template>

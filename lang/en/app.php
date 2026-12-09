@@ -117,4 +117,9 @@ return [
     'nav-app-home' => 'Home',
     'nav-help' => 'Help',
     'open' => 'Open',
+    'error' => 'Error',
+    'information' => 'Done',
+    'ok' => 'OK',
+    'add-files-first' => 'Add at least one file to continue.',
+    'wait-for-uploads' => 'Wait for your files to finish uploading.',
 ];

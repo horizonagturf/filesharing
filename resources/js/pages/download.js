@@ -1,3 +1,5 @@
+import { humanSize } from '../lib/format.js';
+
 export function registerAlpineComponents() {
     Alpine.data('download', () => ({
         metadata: window.__bundle ?? {},
@@ -34,17 +36,7 @@ export function registerAlpineComponents() {
         },
 
         humanSize(val) {
-            if (val >= 100000000) {
-                return (val / 1000000000).toFixed(1) + ' Go';
-            }
-            if (val >= 1000000) {
-                return (val / 1000000).toFixed(1) + ' Mo';
-            }
-            if (val >= 1000) {
-                return (val / 1000).toFixed(1) + ' Ko';
-            }
-
-            return val + ' o';
+            return humanSize(val);
         },
 
         downloadAll() {
