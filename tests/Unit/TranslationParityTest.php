@@ -12,7 +12,7 @@ class TranslationParityTest extends TestCase
     {
         $cases = [];
         foreach (['fr', 'de', 'kr'] as $locale) {
-            foreach (['app', 'approval', 'invitation'] as $file) {
+            foreach (['app', 'approval', 'invitation', 'sharing', 'sso', 'help', 'validation'] as $file) {
                 $cases["$locale/$file"] = [$locale, $file];
             }
         }
@@ -23,11 +23,20 @@ class TranslationParityTest extends TestCase
     #[DataProvider('localeFiles')]
     public function test_translation_file_has_exactly_the_english_keys(string $locale, string $file): void
     {
-        $en = array_keys(Arr::dot(require base_path("lang/en/{$file}.php")));
-        $tr = array_keys(Arr::dot(require base_path("lang/{$locale}/{$file}.php")));
+        $en = $this->keys('en', $file);
+        $tr = $this->keys($locale, $file);
 
         $this->assertSame([], array_values(array_diff($en, $tr)), "lang/{$locale}/{$file}.php is missing keys");
         $this->assertSame([], array_values(array_diff($tr, $en)), "lang/{$locale}/{$file}.php has keys English lacks");
+    }
+
+    /** @return list<string> */
+    private function keys(string $locale, string $file): array
+    {
+        $keys = array_keys(Arr::dot(require base_path("lang/{$locale}/{$file}.php")));
+
+        // Laravel's stock validation file ships a placeholder "custom" example; it isn't a real string.
+        return array_values(array_filter($keys, fn ($key) => $key !== 'custom' && ! str_starts_with($key, 'custom.')));
     }
 
     #[DataProvider('localeFiles')]
